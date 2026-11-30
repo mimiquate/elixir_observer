@@ -135,36 +135,13 @@ defmodule ToolboxWeb.Components.PackageVersion do
             </div>
 
             <%= if Enum.any?(@version.required) do %>
-              <div class="mt-2 py-4 max-h-[550px] flex flex-col gap-2 sm:gap-3 overflow-y-auto show-scrollbar">
-                <div
-                  :for={%{name: name, requirement: requirement} <- @version.required}
-                  class="pb-2 sm:pb-3 px-3 border-b-[0.5px] border-divider last:pb-0 last:border-0"
-                >
-                  <div class="flex items-center gap-2 sm:items-end">
-                    <.link
-                      navigate={~p"/packages/#{name}"}
-                      class="text-primary-text text-[14px] leading-[17px] sm:text-[18px] sm:leading-[22px] hover:underline"
-                    >
-                      {name}
-                    </.link>
-                    <span class="text-[14px] leading-[17px] sm:text-[16px] sm:leading-[19px] text-secondary-text">
-                      {requirement}
-                    </span>
-                  </div>
-                  <p class="mt-1 text-[10px] leading-[12px] sm:text-[14px] sm:leading-[17px] text-secondary-text">
-                    {@requirements_description[name]}
-                  </p>
-                </div>
-              </div>
+              <.dependency_list
+                dependencies={@version.required}
+                requirements_description={@requirements_description}
+                class="mt-2 py-4 max-h-[550px]"
+              />
             <% else %>
-              <div
-                class="flex-1 flex items-center justify-center mt-4"
-                {test_attrs(dependencies_empty: true)}
-              >
-                <p class="text-primary-text text-[14px] sm:text-[18px]">
-                  This package has no dependencies
-                </p>
-              </div>
+              <.no_dependencies />
             <% end %>
 
             <div :if={Enum.any?(@version.optional)} class="mt-2 sm:py-4">
@@ -200,27 +177,11 @@ defmodule ToolboxWeb.Components.PackageVersion do
               </div>
 
               <div id="optional-deps-content" class="mt-2 hidden opacity-0">
-                <div class="sm:pt-4 max-h-[275px] flex flex-col gap-2 sm:gap-3 overflow-y-auto show-scrollbar">
-                  <div
-                    :for={%{name: name, requirement: requirement} <- @version.optional}
-                    class="pb-2 sm:pb-3 px-3 border-b-[0.5px] border-divider last:pb-0 last:border-0"
-                  >
-                    <div class="flex items-center gap-2 sm:items-end">
-                      <.link
-                        navigate={~p"/packages/#{name}"}
-                        class="text-primary-text text-[14px] leading-[17px] sm:text-[18px] sm:leading-[22px] hover:underline"
-                      >
-                        {name}
-                      </.link>
-                      <span class="text-[14px] leading-[17px] sm:text-[16px] sm:leading-[19px] text-secondary-text">
-                        {requirement}
-                      </span>
-                    </div>
-                    <p class="mt-1 text-[10px] leading-[12px] sm:text-[14px] sm:leading-[17px] text-secondary-text">
-                      {@requirements_description[name]}
-                    </p>
-                  </div>
-                </div>
+                <.dependency_list
+                  dependencies={@version.optional}
+                  requirements_description={@requirements_description}
+                  class="sm:pt-4 max-h-[275px]"
+                />
               </div>
             </div>
           </div>
@@ -290,6 +251,43 @@ defmodule ToolboxWeb.Components.PackageVersion do
         </div>
       <% end %>
     </section>
+    """
+  end
+
+  defp dependency_list(assigns) do
+    ~H"""
+    <div class={["flex flex-col gap-2 sm:gap-3 overflow-y-auto show-scrollbar", @class]}>
+      <div
+        :for={%{name: name, requirement: requirement} <- @dependencies}
+        class="pb-2 sm:pb-3 px-3 border-b-[0.5px] border-divider last:pb-0 last:border-0"
+        {test_attrs(dependency: name)}
+      >
+        <div class="flex items-center gap-2 sm:items-end">
+          <.link
+            navigate={~p"/packages/#{name}"}
+            class="text-primary-text text-[14px] leading-[17px] sm:text-[18px] sm:leading-[22px] hover:underline"
+          >
+            {name}
+          </.link>
+          <span class="text-[14px] leading-[17px] sm:text-[16px] sm:leading-[19px] text-secondary-text">
+            {requirement}
+          </span>
+        </div>
+        <p class="mt-1 text-[10px] leading-[12px] sm:text-[14px] sm:leading-[17px] text-secondary-text">
+          {@requirements_description[name]}
+        </p>
+      </div>
+    </div>
+    """
+  end
+
+  defp no_dependencies(assigns) do
+    ~H"""
+    <div class="flex-1 flex items-center justify-center mt-4" {test_attrs(dependencies_empty: true)}>
+      <p class="text-primary-text text-[14px] sm:text-[18px]">
+        This package has no dependencies
+      </p>
+    </div>
     """
   end
 
