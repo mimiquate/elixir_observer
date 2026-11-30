@@ -81,13 +81,5 @@ defmodule Toolbox.ApiKeys do
     end
   end
 
-  @doc """
-  Returns the masked key for display, e.g. obs_9f3a•••••••••8d4c.
-  The dot count is fixed so it does not reveal the key's length.
-  """
-  def masked_key(%ApiKey{key_first_chars: first, key_last_chars: last}) do
-    @prefix <> first <> String.duplicate("•", 9) <> last
-  end
-
   defp hash(token), do: :crypto.hash(:sha256, token)
 end

@@ -66,14 +66,6 @@ defmodule Toolbox.ApiKeysTest do
     end
   end
 
-  describe "masked_key/1" do
-    test "shows obs_, first 4, 9 dots and last 4" do
-      api_key = %ApiKey{key_first_chars: "9f3a", key_last_chars: "8d4c"}
-
-      assert ApiKeys.masked_key(api_key) == "obs_9f3a•••••••••8d4c"
-    end
-  end
-
   describe "authenticate/1" do
     test "returns the owner for a valid key", %{user: user} do
       {:ok, _api_key, token} = ApiKeys.create_api_key(user.id, %{name: "Claude Desktop"})
