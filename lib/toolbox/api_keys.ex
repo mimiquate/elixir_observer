@@ -58,10 +58,9 @@ defmodule Toolbox.ApiKeys do
         :error
 
       api_key ->
-        {:ok, _api_key} =
-          api_key
-          |> Ecto.Changeset.change(last_used_at: DateTime.utc_now(:second))
-          |> Repo.update()
+        api_key
+        |> Ecto.Changeset.change(last_used_at: DateTime.utc_now(:second))
+        |> Repo.update!()
 
         {:ok, api_key.user}
     end
