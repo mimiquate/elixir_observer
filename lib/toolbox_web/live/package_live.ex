@@ -5,9 +5,8 @@ defmodule ToolboxWeb.PackageLive do
 
   import ToolboxWeb.Components.StatsCard
   import ToolboxWeb.Components.PackageLink
-  import ToolboxWeb.Components.PackageVersionSelector
   import ToolboxWeb.Components.PackageActivity, only: [package_activity: 1]
-  import ToolboxWeb.Components.PackageResource, only: [package_resource: 1]
+  import ToolboxWeb.Components.PackageVersion, only: [package_version: 1]
   import ToolboxWeb.Components.CommunityResources, only: [community_resources: 1]
   import ToolboxWeb.Components.ErrorBanner, only: [error_banner: 1]
 
@@ -25,10 +24,7 @@ defmodule ToolboxWeb.PackageLive do
   import ToolboxWeb.Components.Icons.HexIcon
   import ToolboxWeb.Components.Icons.DocIcon
   import ToolboxWeb.Components.Icons.ChangelogIcon
-  import ToolboxWeb.Components.Icons.DependenciesIcon
-  import ToolboxWeb.Components.Icons.ElixirIcon
   import ToolboxWeb.Components.Icons.PathIcon
-  import ToolboxWeb.Components.Icons.InspectIcon
   import ToolboxWeb.Components.Icons.BookmarkIcon
   import ToolboxWeb.Components.Icons.ChartIcon
 
@@ -418,9 +414,5 @@ defmodule ToolboxWeb.PackageLive do
       true ->
         nil
     end
-  end
-
-  defp source_url(name, version) do
-    "https://preview.hex.pm/preview/#{name}/#{version}"
   end
 end
