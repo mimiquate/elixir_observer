@@ -21,7 +21,8 @@ defmodule ToolboxWeb.Components.ApiKeyList do
               class={[
                 "ml-4 text-sm py-[2px] px-3 rounded-full",
                 api_key.last_used_at && "bg-chip-bg-exact-match text-white",
-                !api_key.last_used_at && "border border-accent text-accent"
+                !api_key.last_used_at &&
+                  "border border-stroke text-accent bg-chip-bg dark:text-text-secondary-button"
               ]}
               {test_attrs(api_key_status: true)}
             >
