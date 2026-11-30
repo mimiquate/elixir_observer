@@ -30,7 +30,7 @@ defmodule ToolboxWeb.Components.ApiKeyList do
           </div>
 
           <p class="mt-2 font-mono text-[14px] text-secondary-text" {test_attrs(api_key_masked: true)}>
-            {Toolbox.ApiKeys.masked_key(api_key)}
+            {masked_key(api_key)}
           </p>
 
           <p
@@ -53,6 +53,11 @@ defmodule ToolboxWeb.Components.ApiKeyList do
       </li>
     </ul>
     """
+  end
+
+  # The dot count is fixed so it does not reveal the key's length
+  defp masked_key(api_key) do
+    "obs_" <> api_key.key_first_chars <> String.duplicate("•", 9) <> api_key.key_last_chars
   end
 
   defp last_used_label(nil), do: "Never"

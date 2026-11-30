@@ -125,7 +125,7 @@ defmodule ToolboxWeb.ProfileLiveTest do
       assert has_element?(
                view,
                "#{item} #{data_test_attr(:api_key_masked)}",
-               ApiKeys.masked_key(api_key)
+               "obs_#{api_key.key_first_chars}•••••••••#{api_key.key_last_chars}"
              )
 
       assert has_element?(
