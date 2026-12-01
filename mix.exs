@@ -5,7 +5,7 @@ defmodule Toolbox.MixProject do
     [
       app: :toolbox,
       version: "0.1.0",
-      elixir: "~> 1.18.3",
+      elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
@@ -64,7 +64,6 @@ defmodule Toolbox.MixProject do
       {:tailwind, "~> 0.5.1", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:number, "~> 1.0"},
       {:nebulex, "~> 3.1.0"},
       {:nebulex_local, "~> 3.1.0"},
       {:decorator, "~> 1.4"},
