@@ -64,7 +64,6 @@ defmodule Toolbox.MixProject do
       {:tailwind, "~> 0.5.1", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:number, "~> 1.0"},
       {:nebulex, "~> 3.1.0"},
       {:nebulex_local, "~> 3.1.0"},
       {:decorator, "~> 1.4"},
