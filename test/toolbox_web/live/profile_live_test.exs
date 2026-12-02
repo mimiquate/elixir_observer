@@ -226,7 +226,7 @@ defmodule ToolboxWeb.ProfileLiveTest do
       view |> element(data_test_attr(:create_api_key_button)) |> render_click()
 
       view |> form("#api-key-form", api_key: %{name: ""}) |> render_submit()
-      assert has_element?(view, "#api-key-form", "can't be blank")
+      assert has_element?(view, "#api-key-form", "Name is required")
 
       view |> form("#api-key-form", api_key: %{name: "dup"}) |> render_submit()
       assert has_element?(view, "#api-key-form", "has already been taken")
