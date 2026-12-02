@@ -8,21 +8,21 @@ defmodule ToolboxWeb.Components.ApiKeyList do
     <ul {test_attrs(api_keys_list: true)}>
       <li
         :for={api_key <- @api_keys}
-        class="mt-5 py-3 px-5 flex flex-col md:flex-row md:justify-between bg-surface rounded-md border border-stroke"
+        class="mt-8 p-5 flex flex-col md:flex-row md:justify-between bg-surface rounded-lg border border-stroke"
         {test_attrs(api_key_item: api_key.id)}
       >
         <div class="min-w-0">
           <div class="flex items-start">
-            <span class="min-w-0 break-words text-[16px] sm:text-[18px] text-primary-text">
+            <span class="min-w-0 break-words text-[16px] sm:text-[18px] leading-[22px] font-medium text-primary-text">
               {api_key.name}
             </span>
 
             <span
               class={[
-                "ml-4 text-sm py-[2px] px-3 rounded-full",
-                api_key.last_used_at && "bg-chip-bg-exact-match text-white",
+                "ml-3 text-[16px] leading-[19px] px-5 py-1 rounded-full",
+                api_key.last_used_at && "bg-chip-bg-exact-match text-info-50",
                 !api_key.last_used_at &&
-                  "border border-stroke text-accent bg-chip-bg dark:text-text-secondary-button"
+                  "outline-[0.5px] -outline-offset-[0.5px] outline-stroke text-text-secondary-button bg-chip-bg"
               ]}
               {test_attrs(api_key_status: true)}
             >
@@ -30,19 +30,19 @@ defmodule ToolboxWeb.Components.ApiKeyList do
             </span>
           </div>
 
-          <p class="mt-2 font-mono text-[14px] text-secondary-text" {test_attrs(api_key_masked: true)}>
+          <p class="mt-3 font-mono text-[16px] text-secondary-text" {test_attrs(api_key_masked: true)}>
             {masked_key(api_key)}
           </p>
 
           <p
             :if={api_key.description}
-            class="mt-2 text-[14px] text-secondary-text break-words"
+            class="mt-3 text-[14px] leading-[17px] text-secondary-text break-words"
             {test_attrs(api_key_description: true)}
           >
             {api_key.description}
           </p>
 
-          <div class="mt-2 flex flex-col gap-1 sm:flex-row sm:gap-3 text-[14px] text-primary-text">
+          <div class="mt-3 flex flex-col gap-1 sm:flex-row sm:gap-3 text-[14px] leading-[17px] text-primary-text">
             <span {test_attrs(api_key_created_at: true)}>
               Created: {humanized_datetime_with_day(api_key.inserted_at)}
             </span>
