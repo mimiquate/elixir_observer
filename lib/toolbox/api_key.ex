@@ -19,7 +19,7 @@ defmodule Toolbox.ApiKey do
   def changeset(api_key, attrs) do
     api_key
     |> cast(attrs, [:name, :description])
-    |> validate_required([:name])
+    |> validate_required([:name], message: "Name is required")
     |> validate_length(:name, max: 255)
     |> validate_length(:description, max: 1000)
     |> unique_constraint([:user_id, :name], error_key: :name)
