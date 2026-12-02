@@ -60,6 +60,17 @@ defmodule ToolboxWeb.Components.ApiKeyModal do
           <span class="text-secondary-text">Expiration</span>
           <span class="text-secondary-text">Never</span>
         </div>
+
+        <div class="mt-3 flex justify-end">
+          <.button
+            type="button"
+            rounded="rounded-md"
+            class="cursor-pointer leading-[19px]"
+            phx-click={JS.exec("data-cancel", to: "#api-key-modal")}
+          >
+            Done
+          </.button>
+        </div>
       <% else %>
         <h2
           id="api-key-modal-title"
