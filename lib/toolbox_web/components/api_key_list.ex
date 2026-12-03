@@ -44,7 +44,7 @@ defmodule ToolboxWeb.Components.ApiKeyList do
 
           <div class="mt-3 flex flex-col gap-1 sm:flex-row sm:gap-3 text-[14px] leading-[17px] text-primary-text">
             <span {test_attrs(api_key_created_at: true)}>
-              Created: {humanized_datetime_with_day(api_key.inserted_at)}
+              Created: {humanized_datetime(api_key.inserted_at, with_day: true)}
             </span>
             <span {test_attrs(api_key_last_used: true)}>
               Last used: {last_used_label(api_key.last_used_at)}
