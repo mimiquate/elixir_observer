@@ -8,7 +8,7 @@ defmodule ToolboxWeb.Components.PackageVersionSelector do
 
       <.package_version_selector
         versions={@package.versions}
-        current_version={@version.version}
+        current_version={@current_version}
         latest_stable_version={@package.latest_stable_version}
       />
   """
@@ -29,7 +29,7 @@ defmodule ToolboxWeb.Components.PackageVersionSelector do
     <form phx-change="version-change" phx-ignore-missing-id>
       <select
         name="version"
-        class={"border border-stroke rounded dark:bg-surface-alt sm:w-62 text-[14px] sm:text-[16px] #{@class}"}
+        class={"h-9 py-2 border-0 outline -outline-offset-1 outline-stroke rounded-md bg-surface sm:w-60 leading-[17px] sm:leading-[19px] text-[14px] sm:text-[16px] #{@class}"}
       >
         <option
           :for={%{version: version, is_retired?: is_retired?} <- @versions}

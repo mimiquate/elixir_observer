@@ -298,7 +298,7 @@ defmodule ToolboxWeb.PackageLiveTest do
 
       {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
 
-      assert has_element?(view, "h2", "Version 2.0.0-rc.1")
+      assert has_element?(view, "option[selected][value='2.0.0-rc.1']")
     end
 
     test "does not enqueue a get_latest_stable_version job when latest_stable_version is nil",
