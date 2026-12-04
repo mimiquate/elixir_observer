@@ -5,11 +5,17 @@ defmodule Toolbox.ApiKeys do
   @prefix "obs_"
   @alphabet "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
   @length 30
+  @max_listed_api_keys 50
 
+  @doc """
+  Lists the user's API keys, newest first.
+  Returns at most 50 keys to keep the query bounded.
+  """
   def list_api_keys(user_id) do
     from(k in ApiKey,
       where: k.user_id == ^user_id,
-      order_by: [desc: k.inserted_at, desc: k.id]
+      order_by: [desc: k.inserted_at, desc: k.id],
+      limit: @max_listed_api_keys
     )
     |> Repo.all()
   end
