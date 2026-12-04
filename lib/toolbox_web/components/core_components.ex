@@ -419,7 +419,7 @@ defmodule ToolboxWeb.CoreComponents do
         name={@name}
         class={[
           "block w-full h-24 px-3 py-2 rounded-md border-0 outline-[0.5px] -outline-offset-[0.5px] bg-surface text-primary-text placeholder:text-secondary-text focus:ring-0 text-[16px] sm:text-[14px] leading-[17px] resize-none overflow-y-auto",
-          @errors == [] && "outline-divider focus:outline-accent",
+          @errors == [] && "outline-stroke focus:outline-accent",
           @errors != [] && "outline-error-200"
         ]}
         {@rest}
@@ -447,7 +447,7 @@ defmodule ToolboxWeb.CoreComponents do
         value={Phoenix.HTML.Form.normalize_value(@type, @value)}
         class={[
           "block w-full h-9 px-3 py-2 rounded-md border-0 outline-[0.5px] -outline-offset-[0.5px] bg-surface text-primary-text placeholder:text-secondary-text focus:ring-0 text-[16px] sm:text-[14px] leading-[17px]",
-          @errors == [] && "outline-divider focus:outline-accent",
+          @errors == [] && "outline-stroke focus:outline-accent",
           @errors != [] && "outline-error-200"
         ]}
         {@rest}
