@@ -127,5 +127,14 @@ defmodule Toolbox.ApiKeysTest do
 
       assert Enum.map(ApiKeys.list_api_keys(user.id), & &1.name) == ["b", "a"]
     end
+
+    test "returns at most 50 keys, leaving out the oldest", %{user: user} do
+      for i <- 1..51, do: create(:api_key, user_id: user.id, name: "key #{i}")
+
+      names = Enum.map(ApiKeys.list_api_keys(user.id), & &1.name)
+
+      assert length(names) == 50
+      refute "key 1" in names
+    end
   end
 end
