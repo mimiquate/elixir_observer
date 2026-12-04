@@ -32,7 +32,10 @@ defmodule ToolboxWeb.ProfileLive do
   end
 
   def handle_event("open_api_key_modal", _params, socket) do
-    form = to_form(ApiKeys.change_api_key(socket.assigns.current_user.id))
+    form =
+      socket.assigns.current_user.id
+      |> ApiKeys.change_api_key()
+      |> to_form()
 
     {:noreply, assign(socket, api_key_form: form)}
   end
