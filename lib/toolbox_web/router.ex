@@ -23,6 +23,17 @@ defmodule ToolboxWeb.Router do
     plug :admin_basic_auth
   end
 
+  pipeline :mcp do
+    plug RemoteIp, headers: ["fly-client-ip"]
+    plug ToolboxWeb.PlugAttack
+  end
+
+  scope "/mcp" do
+    pipe_through [:mcp]
+
+    forward "/", Phantom.Plug, router: Toolbox.MCP.Router
+  end
+
   scope "/", ToolboxWeb do
     pipe_through [:browser]
 
