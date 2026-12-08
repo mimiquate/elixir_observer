@@ -12,7 +12,9 @@ defmodule Toolbox.MCP.Router do
 
   use Phantom.Router,
     name: "Elixir Observer",
-    instructions: @moduledoc
+    instructions: @moduledoc,
+    secret_key_base: {ToolboxWeb.Endpoint, :config, [:secret_key_base]},
+    request_state_salt: "toolbox mcp request_state v1"
 
   @impl true
   def connect(session, conn) do
@@ -29,4 +31,36 @@ defmodule Toolbox.MCP.Router do
 
   defp authenticate(["Bearer " <> token]), do: ApiKeys.authenticate(token)
   defp authenticate(_header), do: :error
+
+  @description """
+  Returns the Hex and GitHub data Elixir Observer has for 1 to 10 packages,
+  given their exact Hex names, to help you evaluate their adoption, maintenance,
+  and overall project health. Observer does not give a verdict; draw your own
+  conclusion.
+
+  - Entries follow the order of the requested names. A name that does not
+    exist on Elixir Observer gets `error: "not_found"` instead of data.
+  - Dates are absolute ISO 8601 UTC. `null` means Observer has no data.
+  - `recent_downloads` is the Hex download count of the last 90 days.
+  - `latest_release` is the most recently published release, which can be a
+    prerelease or a fix to an older version line, not necessarily the highest
+    version.
+  - `github.activity` counts the issues and pull requests opened in the last
+    year, by their current state, so `open_issue_count` is not the whole
+    open backlog. `latest_merged_pull_requests` has up to the 5 most recently
+    opened merged pull requests, only those opened in the last year, newest
+    first.
+  - `last_tag_behind_by` is the number of commits since `last_tag`; it only
+    says how much is unreleased when `last_tag` (without a leading "v") is
+    `latest_stable_version`.
+  - `owners` is empty and `owners_synced_at` is `null` when the owners were
+    never synced.
+  """
+  tool :get_packages, Toolbox.MCP.Tools, read_only: true do
+    field :names, {:array, :string},
+      required: true,
+      min_length: 1,
+      max_length: 10,
+      description: "Exact Hex package names, 1 to 10"
+  end
 end
