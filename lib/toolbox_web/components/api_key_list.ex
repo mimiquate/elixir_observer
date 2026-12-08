@@ -51,6 +51,16 @@ defmodule ToolboxWeb.Components.ApiKeyList do
             </span>
           </div>
         </div>
+
+        <button
+          type="button"
+          class="cursor-pointer self-start shrink-0 mt-4 md:mt-0 md:ml-8 w-28 px-5 py-2 rounded-md text-[16px] leading-[19px] font-medium text-accent hover:text-medium-violet"
+          phx-click="open_revoke_api_key_modal"
+          phx-value-id={api_key.id}
+          {test_attrs(revoke_api_key: api_key.id)}
+        >
+          Revoke
+        </button>
       </li>
     </ul>
     """
