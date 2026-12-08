@@ -35,6 +35,21 @@ defmodule Toolbox.PackagesTest do
     end
   end
 
+  describe "get_packages_with_snapshots_by_name/1" do
+    test "returns the requested packages with their latest snapshots preloaded" do
+      {:ok, requested} = create(:package)
+      {:ok, _not_requested} = create(:package)
+      {:ok, _} = create(:hexpm_snapshot, package_id: requested.id)
+
+      {:ok, _} = Packages.upsert_github_snapshot(%{package_id: requested.id, data: %{}})
+
+      assert [package] = Packages.get_packages_with_snapshots_by_name([requested.name])
+      assert package.id == requested.id
+      assert %Toolbox.HexpmSnapshot.Latest{} = package.latest_hexpm_snapshot
+      assert %Toolbox.GithubSnapshot{} = package.latest_github_snapshot
+    end
+  end
+
   describe "delete_package/1" do
     test "deletes the package along with its hexpm and github snapshots" do
       {:ok, package} = create(:package)
