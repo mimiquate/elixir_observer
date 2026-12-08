@@ -81,10 +81,7 @@ defmodule ToolboxWeb.ProfileLive do
           :noreply,
           socket
           |> put_flash(:info, "API key revoked")
-          |> assign(
-            api_key_to_revoke: nil,
-            api_keys: Enum.reject(socket.assigns.api_keys, &(&1.id == key_id))
-          )
+          |> assign(api_key_to_revoke: nil, api_keys: ApiKeys.list_api_keys(user_id))
         }
 
       {:error, :not_found} ->
