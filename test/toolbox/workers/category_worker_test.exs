@@ -141,8 +141,8 @@ defmodule Toolbox.Workers.CategoryWorkerTest do
   end
 
   defp stub_choice(test_server, choice) do
-    TestServer.add(test_server, "/v1/systemone",
-      via: :post,
+    TestServer.HTTP.handle(test_server, "/v1/systemone",
+      method: :post,
       to: fn conn ->
         conn
         |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -155,8 +155,8 @@ defmodule Toolbox.Workers.CategoryWorkerTest do
   end
 
   defp stub_status(test_server, status) do
-    TestServer.add(test_server, "/v1/systemone",
-      via: :post,
+    TestServer.HTTP.handle(test_server, "/v1/systemone",
+      method: :post,
       to: fn conn -> Plug.Conn.send_resp(conn, status, "") end
     )
   end

@@ -645,7 +645,7 @@ defmodule ToolboxWeb.PackageLiveTest do
       })
 
       for _ <- 1..2 do
-        TestServer.add(test_server, "/packages/#{package.name}/releases/1.6.11",
+        TestServer.HTTP.handle(test_server, "/packages/#{package.name}/releases/1.6.11",
           to: fn conn ->
             conn
             |> Plug.Conn.put_resp_header("content-type", "application/json")

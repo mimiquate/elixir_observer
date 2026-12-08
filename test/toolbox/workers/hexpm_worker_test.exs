@@ -14,7 +14,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
 
       Phoenix.PubSub.subscribe(Toolbox.PubSub, "package_live:#{package.name}")
 
-      TestServer.add(test_server, "/packages/#{package.name}/releases/1.7.0",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/releases/1.7.0",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -50,7 +50,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
       test_server = Helpers.test_server_hexpm()
       {:ok, package} = create(:package)
 
-      TestServer.add(test_server, "/packages/#{package.name}/releases/1.0.0",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/releases/1.0.0",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -88,7 +88,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
       test_server = Helpers.test_server_hexpm()
       {:ok, package} = create(:package)
 
-      TestServer.add(test_server, "/packages/#{package.name}/releases/1.7.0",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/releases/1.7.0",
         to: fn conn ->
           Plug.Conn.send_resp(conn, 502, "")
         end
@@ -112,7 +112,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
 
       Phoenix.PubSub.subscribe(Toolbox.PubSub, "package_live:#{package.name}")
 
-      TestServer.add(test_server, "/packages/#{package.name}/owners",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/owners",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -142,7 +142,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
       test_server = Helpers.test_server_hexpm()
       {:ok, package} = create(:package)
 
-      TestServer.add(test_server, "/packages/#{package.name}/owners",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/owners",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -163,7 +163,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
       test_server = Helpers.test_server_hexpm()
       {:ok, package} = create(:package)
 
-      TestServer.add(test_server, "/packages/#{package.name}/owners",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/owners",
         to: fn conn ->
           Plug.Conn.send_resp(conn, 502, "")
         end
@@ -185,7 +185,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
     end
 
     defp stub_downloads(test_server, package_name, version, downloads) do
-      TestServer.add(test_server, "/packages/#{package_name}/releases/#{version}",
+      TestServer.HTTP.handle(test_server, "/packages/#{package_name}/releases/#{version}",
         to: fn conn ->
           conn = Plug.Conn.fetch_query_params(conn)
 
@@ -315,7 +315,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
 
       Phoenix.PubSub.subscribe(Toolbox.PubSub, "package_live:#{package.name}")
 
-      TestServer.add(test_server, "/packages/#{package.name}/releases/2.0.0",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/releases/2.0.0",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -350,7 +350,7 @@ defmodule Toolbox.Workers.HexpmWorkerTest do
 
       package = create_package_with_releases(["1.0.0"], 500)
 
-      TestServer.add(test_server, "/packages/#{package.name}/releases/1.0.0",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}/releases/1.0.0",
         to: fn conn -> Plug.Conn.send_resp(conn, 502, "") end
       )
 
