@@ -102,6 +102,7 @@ config :toolbox,
   jev_base_url: "https://api.typesafe.ai"
 
 config :toolbox, ToolboxWeb.PlugAttack, limit: 100
+config :toolbox, ToolboxWeb.PlugAttackMCP, limit: 60
 
 config :toolbox, Toolbox.CommunityResources,
   path: Path.join(["priv", "community_resources", "*.json"])
