@@ -26,6 +26,7 @@ defmodule ToolboxWeb.Router do
   pipeline :mcp do
     plug RemoteIp, headers: ["fly-client-ip"]
     plug ToolboxWeb.PlugAttack
+    plug ToolboxWeb.PlugAttackMCP
   end
 
   scope "/mcp" do

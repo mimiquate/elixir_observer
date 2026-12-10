@@ -64,3 +64,4 @@ config :toolbox, Toolbox.CommunityResources,
 config :toolbox, Toolbox.Cache, adapter: Nebulex.Adapters.Nil
 
 config :toolbox, ToolboxWeb.PlugAttack, limit: 1
+config :toolbox, ToolboxWeb.PlugAttackMCP, limit: 1
