@@ -168,6 +168,17 @@ defmodule Toolbox.Packages do
     |> Repo.all()
   end
 
+  def get_packages_with_snapshots_by_name(names) do
+    from(p in Package,
+      where: p.name in ^names,
+      preload: [
+        latest_hexpm_snapshot: ^latest_hexpm_snaphost_query(),
+        latest_github_snapshot: ^latest_github_snaphost_query()
+      ]
+    )
+    |> Repo.all()
+  end
+
   def list_packages_not_synced_since(datetime) do
     from(p in Package,
       left_join: s in HexpmSnapshot.Latest,

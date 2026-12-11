@@ -77,6 +77,7 @@ defmodule Toolbox.MixProject do
       {:remote_ip, "~> 1.2"},
       {:plug_attack, "~> 0.4.3"},
       {:tower_web, "~> 0.10"},
+      {:phantom_mcp, "~> 0.9.0"},
 
       # OpenTelemetry
       {:opentelemetry, "~> 1.3"},
