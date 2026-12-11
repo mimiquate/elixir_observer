@@ -33,7 +33,7 @@ defmodule ToolboxWeb.Router do
   scope "/mcp" do
     pipe_through [:mcp]
 
-    forward "/", Phantom.Plug, router: Toolbox.MCP.Router
+    forward "/", Phantom.Plug, router: Toolbox.MCP.Router, origins: []
   end
 
   scope "/", ToolboxWeb do
