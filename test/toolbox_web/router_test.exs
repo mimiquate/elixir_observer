@@ -19,5 +19,18 @@ defmodule ToolboxWeb.RouterTest do
                "error" => %{"code" => -32600, "message" => "Batch requests are not supported"}
              }
     end
+
+    test "rejects requests with an Origin header", %{conn: conn} do
+      conn =
+        conn
+        |> put_req_header("origin", "https://example.com")
+        |> post("/mcp", %{jsonrpc: "2.0", id: 1, method: "tools/list"})
+
+      assert json_response(conn, 403) == %{
+               "jsonrpc" => "2.0",
+               "id" => nil,
+               "error" => %{"code" => -32000, "message" => "Origin not allowed"}
+             }
+    end
   end
 end
