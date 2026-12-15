@@ -60,7 +60,7 @@ defmodule Toolbox.MixProject do
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_dashboard, "~> 0.9.1"},
       {:phoenix_live_view, "~> 1.0"},
-      {:postgrex, "~> 0.22.0"},
+      {:postgrex, "~> 0.23.0"},
       {:tailwind, "~> 0.5.1", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
@@ -98,7 +98,7 @@ defmodule Toolbox.MixProject do
 
       # Test
       {:wallaby, "~> 0.31.0", runtime: false, only: :test},
-      {:test_server, "~> 0.1.22", only: :test},
+      {:test_server, "~> 1.0.0", only: :test},
       {:process_tree, "~> 0.3.0", only: :test},
       # Needed by Phoenix.LiveViewTest
       {:lazy_html, "~> 0.1.0", only: :test}

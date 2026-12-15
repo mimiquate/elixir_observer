@@ -1,32 +1,32 @@
 defmodule Helpers do
   def test_server_github_oauth do
-    {:ok, test_server} = TestServer.start()
+    {:ok, test_server} = TestServer.HTTP.start()
 
-    Process.put({Toolbox.Github, :oauth_host_url}, TestServer.url(test_server))
+    Process.put({Toolbox.Github, :oauth_host_url}, TestServer.HTTP.url(test_server))
 
     test_server
   end
 
   def test_server_github_api do
-    {:ok, test_server} = TestServer.start()
+    {:ok, test_server} = TestServer.HTTP.start()
 
-    Process.put({Toolbox.Github, :api_host_url}, TestServer.url(test_server))
+    Process.put({Toolbox.Github, :api_host_url}, TestServer.HTTP.url(test_server))
 
     test_server
   end
 
   def test_server_jev do
-    {:ok, test_server} = TestServer.start()
+    {:ok, test_server} = TestServer.HTTP.start()
 
-    Process.put({Toolbox.Tasks.Category, :base_url}, TestServer.url(test_server))
+    Process.put({Toolbox.Tasks.Category, :base_url}, TestServer.HTTP.url(test_server))
 
     test_server
   end
 
   def test_server_hexpm do
-    {:ok, test_server} = TestServer.start()
+    {:ok, test_server} = TestServer.HTTP.start()
 
-    Process.put({Toolbox.Hexpm, :base_url}, TestServer.url(test_server))
+    Process.put({Toolbox.Hexpm, :base_url}, TestServer.HTTP.url(test_server))
 
     test_server
   end

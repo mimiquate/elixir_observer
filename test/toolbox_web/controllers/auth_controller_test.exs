@@ -10,7 +10,7 @@ defmodule ToolboxWeb.AuthControllerTest do
       conn = get(conn, ~p"/auth/github")
 
       location = redirected_to(conn, 302)
-      assert location =~ "#{TestServer.url(oauth_server)}/login/oauth/authorize"
+      assert location =~ "#{TestServer.HTTP.url(oauth_server)}/login/oauth/authorize"
 
       # Validate query parameters sent to GitHub
       uri = URI.parse(location)
@@ -59,8 +59,8 @@ defmodule ToolboxWeb.AuthControllerTest do
       state_url = "https://example.com/dashboard"
 
       # Mock GitHub OAuth token exchange
-      TestServer.add(oauth_server, "/login/oauth/access_token",
-        via: :post,
+      TestServer.HTTP.handle(oauth_server, "/login/oauth/access_token",
+        method: :post,
         match: fn conn ->
           {:ok, body, _conn} = Plug.Conn.read_body(conn)
           params = URI.decode_query(body)
@@ -83,7 +83,7 @@ defmodule ToolboxWeb.AuthControllerTest do
       )
 
       # Mock GitHub user info endpoint
-      TestServer.add(api_server, "/user",
+      TestServer.HTTP.handle(api_server, "/user",
         match: fn conn ->
           Plug.Conn.get_req_header(conn, "authorization") == ["Bearer test_access_token_123"]
         end,
@@ -104,7 +104,7 @@ defmodule ToolboxWeb.AuthControllerTest do
       )
 
       # Mock GitHub user emails endpoint
-      TestServer.add(api_server, "/user/emails",
+      TestServer.HTTP.handle(api_server, "/user/emails",
         match: fn conn ->
           Plug.Conn.get_req_header(conn, "authorization") == ["Bearer test_access_token_123"]
         end,
@@ -138,8 +138,8 @@ defmodule ToolboxWeb.AuthControllerTest do
       state_url = "https://example.com/dashboard"
 
       # Mock GitHub OAuth token exchange to fail
-      TestServer.add(oauth_server, "/login/oauth/access_token",
-        via: :post,
+      TestServer.HTTP.handle(oauth_server, "/login/oauth/access_token",
+        method: :post,
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")

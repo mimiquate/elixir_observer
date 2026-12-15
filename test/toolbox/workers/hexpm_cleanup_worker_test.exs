@@ -12,7 +12,7 @@ defmodule Toolbox.Workers.HexpmCleanupWorkerTest do
       {:ok, package} = create(:package)
       {:ok, _snapshot} = create(:hexpm_snapshot, package_id: package.id)
 
-      TestServer.add(test_server, "/packages/#{package.name}",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -31,7 +31,7 @@ defmodule Toolbox.Workers.HexpmCleanupWorkerTest do
       {:ok, package} = create(:package)
       {:ok, _snapshot} = create(:hexpm_snapshot, package_id: package.id)
 
-      TestServer.add(test_server, "/packages/#{package.name}",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -50,7 +50,7 @@ defmodule Toolbox.Workers.HexpmCleanupWorkerTest do
       {:ok, package} = create(:package)
       {:ok, _snapshot} = create(:hexpm_snapshot, package_id: package.id)
 
-      TestServer.add(test_server, "/packages/#{package.name}",
+      TestServer.HTTP.handle(test_server, "/packages/#{package.name}",
         to: fn conn ->
           Plug.Conn.send_resp(conn, 502, "")
         end
