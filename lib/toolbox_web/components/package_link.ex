@@ -2,6 +2,7 @@ defmodule ToolboxWeb.Components.PackageLink do
   use Phoenix.Component
   use ToolboxWeb, :verified_routes
 
+  import ToolboxWeb.CoreComponents, only: [test_attrs: 1]
   import ToolboxWeb.Components.Icons.ChevronIcon
 
   attr :href, :string, required: true
@@ -15,6 +16,7 @@ defmodule ToolboxWeb.Components.PackageLink do
       class="flex items-center justify-between gap-2 sm:min-w-50 sm:px-4 sm:py-2 sm:whitespace-nowrap text-[12px] leading-[16px] sm:text-[14px] sm:leading-[18px] text-primary-text hover:underline"
       href={@href}
       target="_blank"
+      {test_attrs(resource_link: @href)}
     >
       <span class="flex items-center gap-2">
         {render_slot(@icon)}

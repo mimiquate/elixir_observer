@@ -72,14 +72,25 @@
             <.hex_icon class="w-5 sm:w-6" />
           </:icon>
         </.package_link>
-        <.package_link
-          href={@package.github_repo_url}
-          text={@package.github_fullname || "github"}
-        >
-          <:icon>
-            <.github_icon class="w-5 sm:w-6 fill-accent" />
-          </:icon>
-        </.package_link>
+        <%= if @package.gitlab_repo_url do %>
+          <.package_link
+            href={@package.gitlab_repo_url}
+            text={gitlab_fullname(@package.gitlab_repo_url)}
+          >
+            <:icon>
+              <.gitlab_icon class="w-5 sm:w-6 fill-accent" />
+            </:icon>
+          </.package_link>
+        <% else %>
+          <.package_link
+            href={@package.github_repo_url}
+            text={@package.github_fullname || "github"}
+          >
+            <:icon>
+              <.github_icon class="w-5 sm:w-6 fill-accent" />
+            </:icon>
+          </.package_link>
+        <% end %>
         <.package_link href={@package.docs_html_url} text="documentation">
           <:icon>
             <.doc_icon class="w-5 sm:w-6" />

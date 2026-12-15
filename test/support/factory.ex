@@ -25,7 +25,7 @@ defmodule Toolbox.Factory do
     %{
       package_id: package_id,
       data: %{
-        "meta" => %{"description" => "A pure Elixir HTTP server"},
+        "meta" => %{"description" => "A pure Elixir HTTP server", "links" => %{}},
         "downloads" => %{"recent" => 1000},
         "docs_html_url" => "https://hexdocs.pm/bandit/",
         "releases" => [
