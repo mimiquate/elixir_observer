@@ -191,7 +191,7 @@ defmodule Toolbox.Tasks.GitHubTest do
         data: %{}
       })
 
-      TestServer.add(test_server, "/repos/owner/test_package",
+      TestServer.HTTP.handle(test_server, "/repos/owner/test_package",
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
@@ -199,8 +199,8 @@ defmodule Toolbox.Tasks.GitHubTest do
         end
       )
 
-      TestServer.add(test_server, "/graphql",
-        via: :post,
+      TestServer.HTTP.handle(test_server, "/graphql",
+        method: :post,
         to: fn conn ->
           conn
           |> Plug.Conn.put_resp_header("content-type", "application/json")
