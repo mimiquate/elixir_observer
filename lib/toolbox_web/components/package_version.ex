@@ -76,7 +76,7 @@ defmodule ToolboxWeb.Components.PackageVersion do
           </div>
         </div>
 
-        <div :if={@version} class="flex items-center order-first sm:order-none">
+        <div :if={@version} class="flex items-center">
           <img
             :if={@version.published_by_email}
             class="w-8 rounded-full"
