@@ -36,7 +36,7 @@ defmodule ToolboxWeb.PackageLiveTest do
         Packages.create_hexpm_snapshot(%{
           package_id: package.id,
           data: %{
-            "meta" => %{"description" => "A pure Elixir HTTP server"},
+            "meta" => %{"description" => "A pure Elixir HTTP server", "links" => %{}},
             "downloads" => %{"recent" => 1_000},
             "docs_html_url" => "https://hexdocs.pm/bandit/",
             "releases" => releases,
@@ -56,7 +56,7 @@ defmodule ToolboxWeb.PackageLiveTest do
         Packages.create_hexpm_snapshot(%{
           package_id: package.id,
           data: %{
-            "meta" => %{"description" => "A pure Elixir HTTP server"},
+            "meta" => %{"description" => "A pure Elixir HTTP server", "links" => %{}},
             "downloads" => %{"recent" => 1000},
             "docs_html_url" => "https://hexdocs.pm/bandit/",
             "releases" =>
@@ -69,6 +69,28 @@ defmodule ToolboxWeb.PackageLiveTest do
             "inserted_at" => "2020-11-05T17:11:46.440731Z",
             "latest_version" => List.first(versions),
             "latest_stable_version" => List.first(versions)
+          }
+        })
+
+      Packages.get_package_by_name(package.name)
+    end
+
+    defp create_package_with_links(links) do
+      {:ok, package} = create(:package)
+
+      {:ok, _} =
+        Packages.create_hexpm_snapshot(%{
+          package_id: package.id,
+          data: %{
+            "meta" => %{"description" => "A pure Elixir HTTP server", "links" => links},
+            "downloads" => %{"recent" => 1000},
+            "docs_html_url" => "https://hexdocs.pm/bandit/",
+            "releases" => [
+              %{"version" => "1.7.0", "inserted_at" => "2025-05-29T16:57:22.358745Z"}
+            ],
+            "inserted_at" => "2020-11-05T17:11:46.440731Z",
+            "latest_version" => "1.7.0",
+            "latest_stable_version" => "1.7.0"
           }
         })
 
@@ -279,7 +301,7 @@ defmodule ToolboxWeb.PackageLiveTest do
         Packages.create_hexpm_snapshot(%{
           package_id: package.id,
           data: %{
-            "meta" => %{"description" => "A pure Elixir HTTP server"},
+            "meta" => %{"description" => "A pure Elixir HTTP server", "links" => %{}},
             "downloads" => %{"recent" => 1000},
             "docs_html_url" => "https://hexdocs.pm/bandit/",
             "releases" => [
@@ -307,7 +329,7 @@ defmodule ToolboxWeb.PackageLiveTest do
         Packages.create_hexpm_snapshot(%{
           package_id: package.id,
           data: %{
-            "meta" => %{"description" => "A pure Elixir HTTP server"},
+            "meta" => %{"description" => "A pure Elixir HTTP server", "links" => %{}},
             "downloads" => %{"recent" => 1000},
             "docs_html_url" => "https://hexdocs.pm/bandit/",
             "releases" => [
@@ -683,6 +705,78 @@ defmodule ToolboxWeb.PackageLiveTest do
       {:ok, _view, html} = live(conn, ~p"/packages/#{package.name}")
 
       refute html =~ "was retired"
+    end
+
+    test "shows the GitLab link when the package has a GitLab link", %{conn: conn} do
+      package = create_package_with_links(%{"GitLab" => "https://www.gitlab.com/owner/repo"})
+
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      assert has_element?(
+               view,
+               data_test_attr(:resource_link, "https://www.gitlab.com/owner/repo"),
+               "owner/repo"
+             )
+    end
+
+    test "shows the GitLab link when the package repository is hosted on GitLab", %{conn: conn} do
+      package = create_package_with_links(%{"Repository" => "https://gitlab.com/owner/repo"})
+
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      assert has_element?(
+               view,
+               data_test_attr(:resource_link, "https://gitlab.com/owner/repo"),
+               "owner/repo"
+             )
+    end
+
+    test "shows the GitLab link when the package source is hosted on GitLab", %{conn: conn} do
+      package = create_package_with_links(%{"Source" => "https://gitlab.com/owner/repo"})
+
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      assert has_element?(
+               view,
+               data_test_attr(:resource_link, "https://gitlab.com/owner/repo"),
+               "owner/repo"
+             )
+    end
+
+    test "does not show a GitLab link from other links hosted on GitLab", %{conn: conn} do
+      changelog_url = "https://gitlab.com/owner/repo/-/blob/main/CHANGELOG.md"
+      package = create_package_with_links(%{"Changelog" => changelog_url})
+
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      refute has_element?(view, data_test_attr(:resource_link, changelog_url), "owner/repo")
+      assert has_element?(view, "span", "no github")
+    end
+
+    test "shows the GitHub link over the GitLab link when the package has a GitHub snapshot", %{
+      conn: conn
+    } do
+      package =
+        create_package_with_links(%{
+          "GitHub" => "https://github.com/owner/repo",
+          "GitLab" => "https://gitlab.com/owner/repo"
+        })
+
+      {:ok, _} =
+        Packages.upsert_github_snapshot(%{
+          package_id: package.id,
+          data: %{"html_url" => "https://github.com/owner/repo", "full_name" => "owner/repo"}
+        })
+
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      assert has_element?(
+               view,
+               data_test_attr(:resource_link, "https://github.com/owner/repo"),
+               "owner/repo"
+             )
+
+      refute has_element?(view, data_test_attr(:resource_link, "https://gitlab.com/owner/repo"))
     end
   end
 
