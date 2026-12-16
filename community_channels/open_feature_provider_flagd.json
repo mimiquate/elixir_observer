@@ -1,0 +1,8 @@
+{
+  "channels": [
+    {
+      "platform": "slack",
+      "url": "https://cloud-native.slack.com/archives/C0344AANLA1"
+    }
+  ]
+}
