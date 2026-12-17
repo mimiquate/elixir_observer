@@ -86,13 +86,13 @@ defmodule Toolbox.MCP.PackageDataTest do
                  archived: false,
                  pushed_at: "2026-11-28T09:30:00Z",
                  activity: %{
-                   open_issue_count: 10,
-                   closed_issue_count: 200,
-                   open_pr_count: 2,
-                   merged_pr_count: 150,
+                   open_issues_created_last_year: 10,
+                   closed_issues_created_last_year: 200,
+                   open_prs_created_last_year: 2,
+                   merged_prs_created_last_year: 150,
                    last_tag: "1.7.0",
                    last_tag_behind_by: 3,
-                   latest_merged_pull_requests: [
+                   latest_merged_prs_created_last_year: [
                      %{
                        title: "Fix a bug",
                        merged_at: "2026-11-10T12:00:00Z",

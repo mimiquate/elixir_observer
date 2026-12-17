@@ -47,11 +47,11 @@ defmodule Toolbox.MCP.Router do
   - `latest_release` is the most recently published release, which can be a
     prerelease or a fix to an older version line, not necessarily the highest
     version.
-  - `github.activity` counts the issues and pull requests opened in the last
-    year, by their current state, so `open_issue_count` is not the whole
-    open backlog. `latest_merged_pull_requests` has up to the 5 most recently
-    opened merged pull requests, only those opened in the last year, newest
-    first.
+  - In `github.activity`, the `*_created_last_year` fields only cover issues and
+    pull requests created in the last year, by their current state. Older ones
+    are left out, so the open counts are not the whole open backlog.
+    `latest_merged_prs_created_last_year` has up to 5, most recently created
+    first; an empty list does not mean that nothing was ever merged.
   - `last_tag_behind_by` is the number of commits since `last_tag`; it only
     says how much is unreleased when `last_tag` (without a leading "v") is
     `latest_stable_version`.

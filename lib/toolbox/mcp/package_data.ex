@@ -99,13 +99,13 @@ defmodule Toolbox.MCP.PackageData do
 
   defp activity(activity) do
     %{
-      open_issue_count: activity.open_issue_count,
-      closed_issue_count: activity.closed_issue_count,
-      open_pr_count: activity.open_pr_count,
-      merged_pr_count: activity.merged_pr_count,
+      open_issues_created_last_year: activity.open_issue_count,
+      closed_issues_created_last_year: activity.closed_issue_count,
+      open_prs_created_last_year: activity.open_pr_count,
+      merged_prs_created_last_year: activity.merged_pr_count,
       last_tag: activity.last_tag,
       last_tag_behind_by: activity.last_tag_behind_by,
-      latest_merged_pull_requests: Enum.map(activity.pull_requests, &pull_request/1)
+      latest_merged_prs_created_last_year: Enum.map(activity.pull_requests, &pull_request/1)
     }
   end
 
