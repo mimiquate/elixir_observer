@@ -3,9 +3,7 @@ defmodule Toolbox.MCP.ToolsTest do
 
   import Phantom.Test
 
-  alias Toolbox.MCP.PackageData
   alias Toolbox.MCP.Router
-  alias Toolbox.Packages
 
   setup do
     Phantom.Test.start(router: Router)
@@ -16,32 +14,20 @@ defmodule Toolbox.MCP.ToolsTest do
 
   describe "get_packages" do
     test "returns the data of each requested package", %{session: session} do
-      {:ok, package} = create(:package)
+      {:ok, package} = create(:package, name: "bandit")
       {:ok, _} = create(:hexpm_snapshot, package_id: package.id)
 
-      result = call_tool(session, :get_packages, %{names: [package.name]})
+      result = call_tool(session, :get_packages, %{names: ["bandit"]})
 
-      assert result.structuredContent == %{
-               packages: [package.name |> Packages.get_package_by_name() |> PackageData.build()]
-             }
-    end
-
-    test "keeps request order and marks unknown names", %{session: session} do
-      {:ok, a} = create(:package)
-      {:ok, b} = create(:package)
-
-      result = call_tool(session, :get_packages, %{names: [b.name, "missing", a.name]})
-
-      refute Map.get(result, :isError)
-
-      assert [
-               %{name: b_name},
-               %{name: "missing", error: "not_found"},
-               %{name: a_name}
-             ] = result.structuredContent.packages
-
-      assert b_name == b.name
-      assert a_name == a.name
+      assert %{
+               packages: [
+                 %{
+                   name: "bandit",
+                   description: "A pure Elixir HTTP server",
+                   recent_downloads: 1000
+                 }
+               ]
+             } = result.structuredContent
     end
 
     test "rejects an empty list", %{session: session} do

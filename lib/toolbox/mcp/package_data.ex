@@ -1,11 +1,26 @@
 defmodule Toolbox.MCP.PackageData do
   @moduledoc """
-  Builds the data the MCP returns for a package, to help an agent decide
-  whether to use it. Dates are ISO 8601 strings and missing data is `nil`,
-  never an omitted key.
+  Builds the data the MCP returns for the requested packages, to help an
+  agent decide whether to use them. Dates are ISO 8601 strings and missing
+  data is `nil`, never an omitted key.
   """
 
   alias Toolbox.Package
+
+  @doc """
+  Builds one entry per requested name, in the same order, from the packages
+  found for those names. Names without a package get `error: "not_found"`.
+  """
+  def build_all(packages, names) do
+    found = Map.new(packages, &{&1.name, &1})
+
+    Enum.map(names, fn name ->
+      case Map.fetch(found, name) do
+        {:ok, package} -> build(package)
+        :error -> %{name: name, error: "not_found"}
+      end
+    end)
+  end
 
   def build(%Package{} = package) do
     hex_data = snapshot_data(package.latest_hexpm_snapshot)
