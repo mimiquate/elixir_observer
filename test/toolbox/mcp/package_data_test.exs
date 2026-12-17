@@ -65,6 +65,9 @@ defmodule Toolbox.MCP.PackageDataTest do
 
   describe "build/1" do
     test "builds the full data for a package with Hex and GitHub data", %{package: package} do
+      package = put_in(package.latest_hexpm_snapshot.inserted_at, ~U[2026-12-13 04:00:00Z])
+      package = put_in(package.latest_github_snapshot.updated_at, ~U[2026-12-13 06:00:00Z])
+
       assert PackageData.build(package) == %{
                name: "bandit",
                description: "A pure Elixir HTTP server",
@@ -81,10 +84,12 @@ defmodule Toolbox.MCP.PackageDataTest do
                all_versions_retired: false,
                latest_stable_version_retired: false,
                recent_downloads: 1000,
+               hex_synced_at: "2026-12-13T04:00:00Z",
                github: %{
                  stars: 1500,
                  archived: false,
                  pushed_at: "2026-11-28T09:30:00Z",
+                 synced_at: "2026-12-13T06:00:00Z",
                  activity: %{
                    open_issues_created_last_year: 10,
                    closed_issues_created_last_year: 200,
@@ -121,6 +126,7 @@ defmodule Toolbox.MCP.PackageDataTest do
       assert data.all_versions_retired == nil
       assert data.latest_stable_version_retired == nil
       assert data.recent_downloads == nil
+      assert data.hex_synced_at == nil
       assert data.has_docs == nil
     end
 

@@ -43,6 +43,9 @@ defmodule Toolbox.MCP.Router do
   - Entries follow the order of the requested names. A name that does not
     exist on Elixir Observer gets `error: "not_found"` instead of data.
   - Dates are absolute ISO 8601 UTC. `null` means Observer has no data.
+  - The data is a stored copy, not live. `hex_synced_at`, `github.synced_at` and
+    `owners_synced_at` say when each part was last fetched; anything published
+    or changed after that is missing.
   - `recent_downloads` is the Hex download count of the last 90 days.
   - `latest_release` is the most recently published release, which can be a
     prerelease or a fix to an older version line, not necessarily the highest

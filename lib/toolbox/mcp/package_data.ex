@@ -42,12 +42,17 @@ defmodule Toolbox.MCP.PackageData do
       all_versions_retired: all_versions_retired(hex_data),
       latest_stable_version_retired: latest_stable_version_retired(hex_data),
       recent_downloads: get_in(hex_data, ["downloads", "recent"]),
+      hex_synced_at: hex_synced_at(package.latest_hexpm_snapshot),
       github: github(package.latest_github_snapshot)
     }
   end
 
   defp snapshot_data(nil), do: nil
   defp snapshot_data(snapshot), do: snapshot.data
+
+  # Every Hex sync inserts a new snapshot.
+  defp hex_synced_at(nil), do: nil
+  defp hex_synced_at(snapshot), do: to_iso8601(snapshot.inserted_at)
 
   # Hex sorts releases by version, so the first one is not always the most
   # recently published (e.g. an old release candidate of a higher version).
@@ -91,6 +96,8 @@ defmodule Toolbox.MCP.PackageData do
       stars: snapshot.data["stargazers_count"],
       archived: snapshot.data["archived"],
       pushed_at: snapshot.data["pushed_at"],
+      # Every GitHub sync updates the same snapshot.
+      synced_at: to_iso8601(snapshot.updated_at),
       activity: activity(snapshot.activity)
     }
   end
