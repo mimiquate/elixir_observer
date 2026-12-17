@@ -18,7 +18,9 @@ defmodule Toolbox.MCP.Router do
 
   @impl true
   def connect(session, conn) do
-    case authenticate(get_req_header(conn, "authorization")) do
+    auth_result = conn |> get_req_header("authorization") |> authenticate()
+
+    case auth_result do
       {:ok, user} ->
         {:ok,
          session
