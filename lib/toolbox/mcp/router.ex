@@ -47,7 +47,7 @@ defmodule Toolbox.MCP.Router do
     `owners_synced_at` say when each part was last fetched; anything published
     or changed after that is missing.
   - `recent_downloads` is the Hex download count of the last 90 days.
-  - `latest_release` is the most recently published release, which can be a
+  - `latest_release_by_date` is the most recently published release, which can be a
     prerelease or a fix to an older version line, not necessarily the highest
     version.
   - In `github.activity`, the `*_created_last_year` fields only cover issues and

@@ -37,7 +37,7 @@ defmodule Toolbox.MCP.PackageData do
       has_docs: has_docs(hex_data),
       has_changelog: has_changelog(hex_data, github_data),
       latest_stable_version: hex_data["latest_stable_version"],
-      latest_release: latest_release(hex_data),
+      latest_release_by_date: latest_release_by_date(hex_data),
       first_released_at: hex_data["inserted_at"],
       all_versions_retired: all_versions_retired(hex_data),
       latest_stable_version_retired: latest_stable_version_retired(hex_data),
@@ -56,13 +56,13 @@ defmodule Toolbox.MCP.PackageData do
 
   # Hex sorts releases by version, so the first one is not always the most
   # recently published (e.g. an old release candidate of a higher version).
-  defp latest_release(%{"releases" => [_ | _] = releases}) do
+  defp latest_release_by_date(%{"releases" => [_ | _] = releases}) do
     release = Enum.max_by(releases, & &1["inserted_at"])
 
     %{version: release["version"], released_at: release["inserted_at"]}
   end
 
-  defp latest_release(_hex), do: nil
+  defp latest_release_by_date(_hex), do: nil
 
   defp all_versions_retired(%{"releases" => releases, "retirements" => retirements}) do
     Enum.all?(releases, &Map.has_key?(retirements, &1["version"]))

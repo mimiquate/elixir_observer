@@ -79,7 +79,10 @@ defmodule Toolbox.MCP.PackageDataTest do
                has_docs: true,
                has_changelog: true,
                latest_stable_version: "1.7.0",
-               latest_release: %{version: "1.7.0", released_at: "2025-05-29T16:57:22.358745Z"},
+               latest_release_by_date: %{
+                 version: "1.7.0",
+                 released_at: "2025-05-29T16:57:22.358745Z"
+               },
                first_released_at: "2020-11-05T17:11:46.440731Z",
                all_versions_retired: false,
                latest_stable_version_retired: false,
@@ -121,7 +124,7 @@ defmodule Toolbox.MCP.PackageDataTest do
 
       assert data.licenses == nil
       assert data.latest_stable_version == nil
-      assert data.latest_release == nil
+      assert data.latest_release_by_date == nil
       assert data.first_released_at == nil
       assert data.all_versions_retired == nil
       assert data.latest_stable_version_retired == nil
@@ -152,11 +155,11 @@ defmodule Toolbox.MCP.PackageDataTest do
 
       data = PackageData.build(package)
 
-      assert data.latest_release.version == "1.0.0-rc1"
+      assert data.latest_release_by_date.version == "1.0.0-rc1"
       assert data.latest_stable_version_retired == false
     end
 
-    test "latest_release is the most recently published release", %{package: package} do
+    test "latest_release_by_date is the most recently published release", %{package: package} do
       package =
         change_hex_data(package, %{
           "releases" => [
@@ -165,7 +168,7 @@ defmodule Toolbox.MCP.PackageDataTest do
           ]
         })
 
-      assert PackageData.build(package).latest_release == %{
+      assert PackageData.build(package).latest_release_by_date == %{
                version: "1.7.1",
                released_at: "2025-06-01T10:00:00Z"
              }
