@@ -21,6 +21,7 @@ defmodule ToolboxWeb.PackageLive do
   import ToolboxWeb.Components.Icons.CalendarIcon
   import ToolboxWeb.Components.Icons.ChevronIcon
   import ToolboxWeb.Components.Icons.GithubIcon
+  import ToolboxWeb.Components.Icons.GitlabIcon
   import ToolboxWeb.Components.Icons.HexIcon
   import ToolboxWeb.Components.Icons.DocIcon
   import ToolboxWeb.Components.Icons.ChangelogIcon
@@ -125,6 +126,7 @@ defmodule ToolboxWeb.PackageLive do
           hexpm_created_at: hexpm_data["inserted_at"],
           github_repo_url: github.data["html_url"],
           github_fullname: github.data["full_name"],
+          gitlab_repo_url: if(is_nil(github.data), do: gitlab_url(hexpm_data)),
           stargazers_count: github.data["stargazers_count"],
           activity: github.activity,
           github_sync_at: github.sync_at,
@@ -414,5 +416,17 @@ defmodule ToolboxWeb.PackageLive do
       true ->
         nil
     end
+  end
+
+  defp gitlab_url(hexpm_data) do
+    hexpm_data["meta"]["links"]
+    |> Map.take(["GitLab", "Gitlab", "gitlab", "Repository", "Source"])
+    |> Map.values()
+    |> Enum.find(&(URI.parse(&1).host in ["gitlab.com", "www.gitlab.com"]))
+  end
+
+  defp gitlab_fullname(gitlab_url) do
+    URI.parse(gitlab_url).path
+    |> String.trim("/")
   end
 end
