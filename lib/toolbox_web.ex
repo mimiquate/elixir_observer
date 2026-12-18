@@ -104,18 +104,19 @@ defmodule ToolboxWeb do
       def humanized_stable_version(version) when is_binary(version), do: version
       def humanized_stable_version(_other), do: "-"
 
-      def humanized_datetime(datetime) when is_binary(datetime) do
-        Calendar.strftime(
-          NaiveDateTime.from_iso8601!(datetime),
-          "%b %Y"
-        )
+      def humanized_datetime(datetime, opts \\ [])
+
+      def humanized_datetime(datetime, opts) when is_binary(datetime) do
+        datetime
+        |> NaiveDateTime.from_iso8601!()
+        |> humanized_datetime(opts)
       end
 
-      def humanized_datetime(%DateTime{} = datetime) do
-        Calendar.strftime(
-          datetime,
-          "%b %Y"
-        )
+      def humanized_datetime(datetime, opts) do
+        with_day = Keyword.get(opts, :with_day, false)
+        format = if with_day, do: "%b %-d, %Y", else: "%b %Y"
+
+        Calendar.strftime(datetime, format)
       end
 
       @minute 60
