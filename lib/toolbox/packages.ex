@@ -306,6 +306,10 @@ defmodule Toolbox.Packages do
     to: Toolbox.CommunityResources,
     as: :find_by_package
 
+  defdelegate community_channels_for(package),
+    to: Toolbox.CommunityChannels,
+    as: :find_by_package
+
   defp latest_github_snaphost_query() do
     from(g in GithubSnapshot)
   end

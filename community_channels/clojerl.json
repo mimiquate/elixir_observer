@@ -1,0 +1,8 @@
+{
+  "channels": [
+    {
+      "platform": "slack",
+      "url": "https://clojurians.slack.com/archives/C02NH9S8MPB"
+    }
+  ]
+}

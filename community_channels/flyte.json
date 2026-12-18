@@ -1,0 +1,8 @@
+{
+  "channels": [
+    {
+      "platform": "slack",
+      "url": "https://flyte-org.slack.com/archives/C02JMT8KTEE"
+    }
+  ]
+}

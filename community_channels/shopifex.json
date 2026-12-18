@@ -1,0 +1,8 @@
+{
+  "channels": [
+    {
+      "platform": "slack",
+      "url": "https://elixir-lang.slack.com/archives/C04FMJB6DDM"
+    }
+  ]
+}

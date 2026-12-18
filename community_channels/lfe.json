@@ -1,0 +1,8 @@
+{
+  "channels": [
+    {
+      "platform": "slack",
+      "url": "https://lfe.slack.com"
+    }
+  ]
+}
