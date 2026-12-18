@@ -23,6 +23,19 @@ defmodule ToolboxWeb.Router do
     plug :admin_basic_auth
   end
 
+  pipeline :mcp do
+    plug RemoteIp, headers: ["fly-client-ip"]
+    plug ToolboxWeb.PlugAttack
+    plug ToolboxWeb.PlugAttackMCP
+    plug :reject_batches
+  end
+
+  scope "/mcp" do
+    pipe_through [:mcp]
+
+    forward "/", Phantom.Plug, router: Toolbox.MCP.Router, origins: []
+  end
+
   scope "/", ToolboxWeb do
     pipe_through [:browser]
 
@@ -56,4 +69,20 @@ defmodule ToolboxWeb.Router do
   defp admin_basic_auth(conn, _opts) do
     Plug.BasicAuth.basic_auth(conn, Application.fetch_env!(:toolbox, :admin_basic_auth))
   end
+
+  # JSON-RPC batches would run many tool calls in a single throttled request.
+  # MCP removed JSON-RPC batching in 2025-06-18.
+  defp reject_batches(%{body_params: %{"_json" => requests}} = conn, _opts)
+       when is_list(requests) do
+    conn
+    |> put_status(:bad_request)
+    |> json(%{
+      jsonrpc: "2.0",
+      id: nil,
+      error: %{code: -32600, message: "Batch requests are not supported"}
+    })
+    |> halt()
+  end
+
+  defp reject_batches(conn, _opts), do: conn
 end

@@ -1,0 +1,53 @@
+defmodule Toolbox.MCP.ToolsTest do
+  use Toolbox.DataCase, async: true
+
+  import Phantom.Test
+
+  alias Toolbox.MCP.Router
+
+  setup do
+    Phantom.Test.start(router: Router)
+    user = create(:user)
+
+    {:ok, session: build_session(Router, assigns: %{current_user: user})}
+  end
+
+  describe "get_packages" do
+    test "returns the data of each requested package", %{session: session} do
+      {:ok, package} = create(:package, name: "bandit")
+      {:ok, _} = create(:hexpm_snapshot, package_id: package.id)
+
+      result = call_tool(session, :get_packages, %{names: ["bandit"]})
+
+      assert %{
+               packages: [
+                 %{
+                   name: "bandit",
+                   description: "A pure Elixir HTTP server",
+                   recent_downloads: 1000
+                 }
+               ]
+             } = result.structuredContent
+    end
+
+    test "rejects an empty list", %{session: session} do
+      session
+      |> call_tool(:get_packages, %{names: []})
+      |> assert_jsonrpc_error(
+        code: -32602,
+        data: %{validation_errors: ["Field names: length 0 is less than minimum 1"]}
+      )
+    end
+
+    test "rejects more than 10 names", %{session: session} do
+      names = Enum.map(1..11, &"pkg_#{&1}")
+
+      session
+      |> call_tool(:get_packages, %{names: names})
+      |> assert_jsonrpc_error(
+        code: -32602,
+        data: %{validation_errors: ["Field names: length 11 is greater than maximum 10"]}
+      )
+    end
+  end
+end
