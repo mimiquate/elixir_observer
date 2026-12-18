@@ -22,6 +22,8 @@ defmodule ToolboxWeb.PackageLive do
   import ToolboxWeb.Components.Icons.ChevronIcon
   import ToolboxWeb.Components.Icons.GithubIcon
   import ToolboxWeb.Components.Icons.GitlabIcon
+  import ToolboxWeb.Components.Icons.SlackIcon
+  import ToolboxWeb.Components.Icons.DiscordIcon
   import ToolboxWeb.Components.Icons.HexIcon
   import ToolboxWeb.Components.Icons.DocIcon
   import ToolboxWeb.Components.Icons.ChangelogIcon
@@ -86,6 +88,9 @@ defmodule ToolboxWeb.PackageLive do
     community_resources =
       Toolbox.Packages.community_resources_for(package)
 
+    community_channels =
+      Toolbox.Packages.community_channels_for(package)
+
     current_user = socket.assigns.current_user
 
     is_following =
@@ -131,7 +136,8 @@ defmodule ToolboxWeb.PackageLive do
           activity: github.activity,
           github_sync_at: github.sync_at,
           is_following: is_following,
-          community_resources: community_resources
+          community_resources: community_resources,
+          community_channels: community_channels
         }
       )
     }
