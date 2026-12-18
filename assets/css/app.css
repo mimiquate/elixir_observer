@@ -67,7 +67,9 @@
   --color-text-secondary-button: var(--color-text-secondary-button-source);
 
   --color-violet: #6B3F8F;
+  --color-medium-violet: #AC7ED4;
   --color-light-violet: #CFB5E6;
+  --color-lightest-violet: #F5EFFA;
   --color-button-primary: #975EC9;
   --color-button-primary-hover: #8450B3;
   --color-button-primary-focus: #7A44AA;
@@ -76,6 +78,7 @@
   --color-dark-purple: rgba(33, 16, 90, 0.15);
   --color-error: #FDE8E7;
   --color-error-200: #EEAFAC;
+  --color-error-text: #DB504A;
   --color-grey-900: #161616;
   --color-info-50: #EBF6FB;
 }

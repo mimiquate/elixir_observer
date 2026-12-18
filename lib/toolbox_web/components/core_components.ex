@@ -92,7 +92,7 @@ defmodule ToolboxWeb.CoreComponents do
       data-cancel={JS.exec(@on_cancel, "phx-remove")}
       class="relative z-50 hidden"
     >
-      <div id={"#{@id}-bg"} class="bg-zinc-50/90 fixed inset-0 transition-opacity" aria-hidden="true" />
+      <div id={"#{@id}-bg"} class="bg-black/60 fixed inset-0 transition-opacity" aria-hidden="true" />
       <div
         class="fixed inset-0 overflow-y-auto"
         aria-labelledby={"#{@id}-title"}
@@ -102,25 +102,25 @@ defmodule ToolboxWeb.CoreComponents do
         tabindex="0"
       >
         <div class="flex min-h-full items-center justify-center">
-          <div class="w-full max-w-3xl p-4 sm:p-6 lg:py-8">
+          <div class="w-full p-4 sm:p-6 lg:py-8">
             <.focus_wrap
               id={"#{@id}-container"}
               phx-window-keydown={JS.exec("data-cancel", to: "##{@id}")}
               phx-key="escape"
               phx-click-away={JS.exec("data-cancel", to: "##{@id}")}
-              class="shadow-zinc-700/10 ring-zinc-700/10 relative hidden rounded-2xl bg-white p-14 shadow-lg ring-1 transition"
+              class="relative hidden mx-auto max-w-[792px] rounded-lg border border-stroke bg-surface px-8 pt-8 pb-11 transition"
             >
-              <div class="absolute top-6 right-5">
+              <div class="flex justify-end">
                 <button
                   phx-click={JS.exec("data-cancel", to: "##{@id}")}
                   type="button"
-                  class="-m-3 flex-none p-3 opacity-20 hover:opacity-40"
+                  class="-m-3 flex flex-none p-3 text-accent cursor-pointer"
                   aria-label={gettext("close")}
                 >
-                  <.icon name="hero-x-mark-solid" class="h-5 w-5" />
+                  <.icon name="hero-x-mark-solid" class="size-6" />
                 </button>
               </div>
-              <div id={"#{@id}-content"}>
+              <div id={"#{@id}-content"} class="mt-3">
                 {render_slot(@inner_block)}
               </div>
             </.focus_wrap>
@@ -244,9 +244,11 @@ defmodule ToolboxWeb.CoreComponents do
   def simple_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
-      <div class="mt-10 space-y-8">
-        {render_slot(@inner_block, f)}
-        <div :for={action <- @actions} class="mt-2 flex items-center justify-between gap-6">
+      <div class="mt-8">
+        <div class="space-y-8">
+          {render_slot(@inner_block, f)}
+        </div>
+        <div :for={action <- @actions} class="mt-3 flex items-center justify-end gap-6">
           {render_slot(action, f)}
         </div>
       </div>
@@ -265,6 +267,7 @@ defmodule ToolboxWeb.CoreComponents do
   attr :type, :string, default: nil
   attr :class, :string, default: nil
   attr :size, :atom, values: [:xsmall, :small, :large], default: :small
+  attr :rounded, :string, default: "rounded-sm"
   attr :rest, :global, include: ~w(disabled form name value)
 
   slot :inner_block, required: true
@@ -283,7 +286,8 @@ defmodule ToolboxWeb.CoreComponents do
     <button
       type={@type}
       class={[
-        "phx-submit-loading:opacity-75 rounded-sm text-white bg-button-primary hover:bg-button-primary-hover",
+        "phx-submit-loading:opacity-75 text-white bg-button-primary hover:bg-button-primary-hover",
+        @rounded,
         @size_specific,
         @class
       ]}
@@ -334,6 +338,8 @@ defmodule ToolboxWeb.CoreComponents do
     doc: "a form field struct retrieved from the form, for example: @form[:email]"
 
   attr :errors, :list, default: []
+  attr :hint, :string, default: nil, doc: "helper text rendered under the input"
+  attr :optional, :boolean, default: false, doc: "appends (optional) to the label"
   attr :checked, :boolean, doc: "the checked flag for checkbox inputs"
   attr :prompt, :string, default: nil, doc: "the prompt for select inputs"
   attr :options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2"
@@ -401,18 +407,24 @@ defmodule ToolboxWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div>
-      <.label for={@id}>{@label}</.label>
+    <div class="flex flex-col gap-3">
+      <.label for={@id}>
+        {@label}
+        <span :if={@optional} class="text-[14px] leading-[17px] font-normal text-secondary-text">
+          (optional)
+        </span>
+      </.label>
       <textarea
         id={@id}
         name={@name}
         class={[
-          "mt-2 block w-full rounded-lg text-zinc-900 focus:ring-0 sm:text-sm sm:leading-6 min-h-[6rem]",
-          @errors == [] && "border-zinc-300 focus:border-zinc-400",
-          @errors != [] && "border-rose-400 focus:border-rose-400"
+          "block w-full h-24 px-3 py-2 rounded-md border-0 outline-[0.5px] -outline-offset-[0.5px] bg-surface text-primary-text placeholder:text-secondary-text focus:ring-0 text-[16px] sm:text-[14px] leading-[17px] resize-none overflow-y-auto",
+          @errors == [] && "outline-stroke focus:outline-accent",
+          @errors != [] && "outline-error-200"
         ]}
         {@rest}
       ><%= Phoenix.HTML.Form.normalize_value("textarea", @value) %></textarea>
+      <p :if={@hint} class="text-[14px] leading-[17px] text-secondary-text">{@hint}</p>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -421,20 +433,26 @@ defmodule ToolboxWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div>
-      <.label for={@id}>{@label}</.label>
+    <div class="flex flex-col gap-3">
+      <.label for={@id}>
+        {@label}
+        <span :if={@optional} class="text-[14px] leading-[17px] font-normal text-secondary-text">
+          (optional)
+        </span>
+      </.label>
       <input
         type={@type}
         name={@name}
         id={@id}
         value={Phoenix.HTML.Form.normalize_value(@type, @value)}
         class={[
-          "mt-2 block w-full rounded-lg text-zinc-900 focus:ring-0 sm:text-sm sm:leading-6",
-          @errors == [] && "border-zinc-300 focus:border-zinc-400",
-          @errors != [] && "border-rose-400 focus:border-rose-400"
+          "block w-full h-9 px-3 py-2 rounded-md border-0 outline-[0.5px] -outline-offset-[0.5px] bg-surface text-primary-text placeholder:text-secondary-text focus:ring-0 text-[16px] sm:text-[14px] leading-[17px]",
+          @errors == [] && "outline-stroke focus:outline-accent",
+          @errors != [] && "outline-error-200"
         ]}
         {@rest}
       />
+      <p :if={@hint} class="text-[14px] leading-[17px] text-secondary-text">{@hint}</p>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -448,7 +466,10 @@ defmodule ToolboxWeb.CoreComponents do
 
   def label(assigns) do
     ~H"""
-    <label for={@for} class="block text-sm font-semibold leading-6 text-zinc-800">
+    <label
+      for={@for}
+      class="flex items-center gap-3 text-[18px] leading-[22px] font-medium text-primary-text"
+    >
       {render_slot(@inner_block)}
     </label>
     """
@@ -461,8 +482,8 @@ defmodule ToolboxWeb.CoreComponents do
 
   def error(assigns) do
     ~H"""
-    <p class="mt-3 flex gap-3 text-sm leading-6 text-rose-600">
-      <.icon name="hero-exclamation-circle-mini" class="mt-0.5 h-5 w-5 flex-none" />
+    <p class="flex items-center gap-3 text-[14px] leading-[17px] text-error-text">
+      <.icon name="hero-exclamation-circle-solid" class="size-6 flex-none" />
       {render_slot(@inner_block)}
     </p>
     """
