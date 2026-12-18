@@ -101,6 +101,16 @@
             <.changelog_icon class="w-5 sm:w-6" />
           </:icon>
         </.package_link>
+        <.package_link
+          :for={channel <- @package.community_channels}
+          href={channel.url}
+          text={"#{channel.platform} channel"}
+        >
+          <:icon>
+            <.slack_icon :if={channel.platform == "slack"} class="w-5 sm:w-6 fill-accent" />
+            <.discord_icon :if={channel.platform == "discord"} class="w-5 sm:w-6 fill-accent" />
+          </:icon>
+        </.package_link>
       </div>
     </div>
   </section>

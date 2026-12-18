@@ -778,6 +778,74 @@ defmodule ToolboxWeb.PackageLiveTest do
 
       refute has_element?(view, data_test_attr(:resource_link, "https://gitlab.com/owner/repo"))
     end
+
+    @tag package_attrs: [name: "bandit"]
+    test "shows the Slack link when the package has a Slack channel", %{
+      conn: conn,
+      package: package
+    } do
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      assert has_element?(
+               view,
+               data_test_attr(
+                 :resource_link,
+                 "https://elixir-lang.slack.com/archives/C04EQUPRM6U"
+               ),
+               "slack channel"
+             )
+
+      refute has_element?(view, "a", "discord channel")
+    end
+
+    @tag package_attrs: [name: "ash"]
+    test "shows the Discord link when the package has a Discord channel", %{
+      conn: conn,
+      package: package
+    } do
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      assert has_element?(
+               view,
+               data_test_attr(:resource_link, "https://discord.gg/HTHRaaVPUc"),
+               "discord channel"
+             )
+
+      refute has_element?(view, "a", "slack channel")
+    end
+
+    @tag package_attrs: [name: "hologram"]
+    test "shows both Slack and Discord links when the package has both channels", %{
+      conn: conn,
+      package: package
+    } do
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      assert has_element?(
+               view,
+               data_test_attr(
+                 :resource_link,
+                 "https://elixir-lang.slack.com/archives/C090S3SB4UT"
+               ),
+               "slack channel"
+             )
+
+      assert has_element?(
+               view,
+               data_test_attr(:resource_link, "https://discord.gg/huJWNuqt8J"),
+               "discord channel"
+             )
+    end
+
+    test "does not show channel links when the package has no community channels", %{
+      conn: conn,
+      package: package
+    } do
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      refute has_element?(view, "a", "slack channel")
+      refute has_element?(view, "a", "discord channel")
+    end
   end
 
   describe "Follow/Unfollow Package" do
