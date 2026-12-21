@@ -7,23 +7,34 @@ defmodule ToolboxWeb.Components.VersionDownloadsChart do
   attr :class, :string, default: ""
   attr :version_downloads, :any, default: nil
   attr :recent_downloads, :integer, default: 0
-  attr :state, :atom, default: :idle, values: [:idle, :loading, :failed]
-  attr :has_more?, :boolean, default: false
+  attr :visible_count, :integer, required: true
+  attr :failed?, :boolean, default: false
 
   def version_downloads_chart(assigns) do
-    assigns = assign(assigns, :rows, rows(assigns.version_downloads, assigns.recent_downloads))
-    assigns = assign(assigns, :others_left?, Enum.any?(assigns.rows, &(&1.label == "Others")))
+    version_downloads = assigns.version_downloads || []
+
+    rows =
+      version_downloads
+      |> Enum.take(assigns.visible_count)
+      |> rows(assigns.recent_downloads)
+
+    assigns =
+      assign(assigns,
+        rows: rows,
+        has_more?: assigns.visible_count < length(version_downloads),
+        others_left?: Enum.any?(rows, &(&1.label == "Others"))
+      )
 
     ~H"""
     <div class={@class} {test_attrs(version_downloads_chart: true)}>
       <%= cond do %>
-        <% @state == :failed and is_nil(@version_downloads) -> %>
+        <% @failed? -> %>
           <div
             class="flex flex-col items-center justify-center py-10 gap-3"
             {test_attrs(version_downloads_failed: true)}
           >
             <p class="text-[14px] text-secondary-text text-center">
-              This is taking longer than expected.
+              Couldn't load the version downloads.
             </p>
             <button
               type="button"
@@ -77,51 +88,21 @@ defmodule ToolboxWeb.Components.VersionDownloadsChart do
           </ul>
 
           <div class="flex justify-center pt-2">
-            <%= cond do %>
-              <% @state == :failed -> %>
-                <div
-                  class="flex items-center gap-2 py-2"
-                  {test_attrs(version_downloads_more_failed: true)}
-                >
-                  <span class="text-[14px] text-secondary-text">Couldn't load more.</span>
-                  <button
-                    type="button"
-                    phx-click="show_more_version_downloads"
-                    class="text-[14px] text-accent hover:underline"
-                  >
-                    Try again
-                  </button>
-                </div>
-              <% @state == :loading -> %>
-                <div
-                  class="flex items-center gap-2 py-2"
-                  {test_attrs(version_downloads_loading_more: true)}
-                >
-                  <img
-                    src={~p"/images/spinner.svg"}
-                    class="w-4 h-4 animate-[spin_2s_linear_infinite]"
-                    alt=""
-                  />
-                  <span class="text-[14px] text-secondary-text">Loading more...</span>
-                </div>
-              <% @has_more? and @others_left? -> %>
-                <button
-                  type="button"
-                  phx-click="show_more_version_downloads"
-                  class="text-[14px] text-accent hover:underline py-2"
-                  {test_attrs(version_downloads_show_more: true)}
-                >
-                  Show more
-                </button>
-              <% true -> %>
-            <% end %>
+            <button
+              :if={@has_more? and @others_left?}
+              type="button"
+              phx-click="show_more_version_downloads"
+              class="text-[14px] text-accent hover:underline py-2"
+              {test_attrs(version_downloads_show_more: true)}
+            >
+              Show more
+            </button>
           </div>
       <% end %>
     </div>
     """
   end
 
-  defp rows(nil, _recent_downloads), do: []
   defp rows([], _recent_downloads), do: []
 
   defp rows(version_downloads, recent_downloads) do

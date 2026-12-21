@@ -22,31 +22,14 @@ defmodule ToolboxWeb.PackageLiveTest do
       [package: package]
     end
 
-    defp create_package_with_many_versions(count) do
-      {:ok, package} = create(:package)
-
-      releases =
-        for n <- count..1//-1,
-            do: %{
-              "version" => "#{n}.0.0",
-              "inserted_at" => "2025-05-29T16:57:22.358745Z"
-            }
-
-      {:ok, _} =
-        Packages.create_hexpm_snapshot(%{
-          package_id: package.id,
-          data: %{
-            "meta" => %{"description" => "A pure Elixir HTTP server"},
-            "downloads" => %{"recent" => 1_000},
-            "docs_html_url" => "https://hexdocs.pm/bandit/",
-            "releases" => releases,
-            "inserted_at" => "2020-11-05T17:11:46.440731Z",
-            "latest_version" => "#{count}.0.0",
-            "latest_stable_version" => "#{count}.0.0"
-          }
-        })
-
-      Packages.get_package_by_name(package.name)
+    defp stub_package_downloads(test_server, package_name, status, package_data) do
+      TestServer.HTTP.handle(test_server, "/packages/#{package_name}",
+        to: fn conn ->
+          conn
+          |> Plug.Conn.put_resp_header("content-type", "application/json")
+          |> Plug.Conn.send_resp(status, Jason.encode!(package_data))
+        end
+      )
     end
 
     defp create_package_with_retirements(versions, retired_versions) do
@@ -119,156 +102,137 @@ defmodule ToolboxWeb.PackageLiveTest do
              }
     end
 
-    test "does not enqueue get_version_downloads until the section is expanded", %{
+    test "loads the version downloads from hex.pm when the section is expanded", %{
       conn: conn,
       package: package
     } do
-      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+      test_server = Helpers.test_server_hexpm()
 
-      refute_enqueued(
-        worker: Toolbox.Workers.HexpmWorker,
-        args: %{action: "get_version_downloads"}
-      )
-
-      render_click(view, "expand_version_downloads")
-
-      assert_enqueued(
-        worker: Toolbox.Workers.HexpmWorker,
-        queue: :hexpm,
-        args: %{action: "get_version_downloads", name: package.name, offset: 0}
-      )
-    end
-
-    test "'show more' requests the next offset and appends", %{conn: conn} do
-      package = create_package_with_many_versions(8)
-
-      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
-
-      render_click(view, "expand_version_downloads")
-
-      Phoenix.PubSub.broadcast(Toolbox.PubSub, "package_live:#{package.name}", %{
-        action: :refresh_version_downloads,
-        offset: 0,
-        next_offset: 5,
-        version_downloads: Enum.map(1..5, &%{version: "#{&1}.0.0", downloads: 10})
+      stub_package_downloads(test_server, package.name, 200, %{
+        "downloads" => %{"recent" => 1_000},
+        "releases" => [
+          %{"version" => "2.0.0-rc.1", "downloads" => %{"recent" => 100}},
+          %{"version" => "1.0.0", "downloads" => %{"recent" => 600}}
+        ]
       })
 
-      render(view)
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      refute has_element?(view, "[data-test-version-downloads-row]")
+
+      render_click(view, "expand_version_downloads")
+
+      assert has_element?(view, "[data-test-version-downloads-row='1.0.0']")
+      assert has_element?(view, "[data-test-version-downloads-row='Others']")
+      refute has_element?(view, "[data-test-version-downloads-row='2.0.0-rc.1']")
+    end
+
+    test "'show more' reveals the next versions without requesting hex.pm again", %{
+      conn: conn,
+      package: package
+    } do
+      test_server = Helpers.test_server_hexpm()
+
+      stub_package_downloads(test_server, package.name, 200, %{
+        "downloads" => %{"recent" => 1_000},
+        "releases" =>
+          Enum.map(8..1//-1, &%{"version" => "#{&1}.0.0", "downloads" => %{"recent" => 10}})
+      })
+
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      render_click(view, "expand_version_downloads")
+
+      for n <- 8..4//-1 do
+        assert has_element?(view, "[data-test-version-downloads-row='#{n}.0.0']")
+      end
+
+      refute has_element?(view, "[data-test-version-downloads-row='3.0.0']")
 
       render_click(view, "show_more_version_downloads")
 
-      assert_enqueued(
-        worker: Toolbox.Workers.HexpmWorker,
-        args: %{action: "get_version_downloads", name: package.name, offset: 5}
-      )
-
-      Phoenix.PubSub.broadcast(Toolbox.PubSub, "package_live:#{package.name}", %{
-        action: :refresh_version_downloads,
-        offset: 5,
-        next_offset: 10,
-        version_downloads: Enum.map(6..8, &%{version: "#{&1}.0.0", downloads: 5})
-      })
-
-      html = render(view)
-
-      for n <- 1..8 do
-        assert html =~ "#{n}.0.0"
+      for n <- 3..1//-1 do
+        assert has_element?(view, "[data-test-version-downloads-row='#{n}.0.0']")
       end
     end
 
-    test "'show more' advances a full page even when a version in the previous page was skipped",
-         %{conn: conn} do
-      package = create_package_with_many_versions(8)
-
-      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
-
-      render_click(view, "expand_version_downloads")
-
-      Phoenix.PubSub.broadcast(Toolbox.PubSub, "package_live:#{package.name}", %{
-        action: :refresh_version_downloads,
-        offset: 0,
-        next_offset: 5,
-        version_downloads: Enum.map(1..4, &%{version: "#{&1}.0.0", downloads: 10})
-      })
-
-      render(view)
-
-      render_click(view, "show_more_version_downloads")
-
-      assert_enqueued(
-        worker: Toolbox.Workers.HexpmWorker,
-        args: %{action: "get_version_downloads", name: package.name, offset: 5}
-      )
-    end
-
-    test "shows a failure state after a stuck first page, and retrying clears it", %{
+    @tag capture_log: true
+    test "shows a failure state on a hex.pm server error, and retrying loads the data", %{
       conn: conn,
       package: package
     } do
+      test_server = Helpers.test_server_hexpm()
+
+      stub_package_downloads(test_server, package.name, 502, %{})
+
+      stub_package_downloads(test_server, package.name, 200, %{
+        "downloads" => %{"recent" => 1_000},
+        "releases" => [%{"version" => "1.0.0", "downloads" => %{"recent" => 1_000}}]
+      })
+
       {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
 
       render_click(view, "expand_version_downloads")
-      refute has_element?(view, "[data-test-version-downloads-failed]")
-
-      send(view.pid, {:version_downloads_timeout, 0})
-      render(view)
 
       assert has_element?(view, "[data-test-version-downloads-failed]")
 
       render_click(view, "expand_version_downloads")
 
       refute has_element?(view, "[data-test-version-downloads-failed]")
-      assert has_element?(view, "[data-test-version-downloads-loading]")
+      assert has_element?(view, "[data-test-version-downloads-row='1.0.0']")
     end
 
-    test "a failed 'show more' shows the inline error without wiping already-revealed data", %{
-      conn: conn
-    } do
-      package = create_package_with_many_versions(8)
-
-      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
-
-      render_click(view, "expand_version_downloads")
-
-      Phoenix.PubSub.broadcast(Toolbox.PubSub, "package_live:#{package.name}", %{
-        action: :refresh_version_downloads,
-        offset: 0,
-        next_offset: 5,
-        version_downloads: Enum.map(1..5, &%{version: "#{&1}.0.0", downloads: 10})
-      })
-
-      render(view)
-      render_click(view, "show_more_version_downloads")
-
-      send(view.pid, {:version_downloads_timeout, 5})
-      html = render(view)
-
-      refute has_element?(view, "[data-test-version-downloads-failed]")
-      assert has_element?(view, "[data-test-version-downloads-more-failed]")
-      assert html =~ "1.0.0"
-      assert html =~ "5.0.0"
-    end
-
-    test "ignores a broadcast for an offset this session isn't waiting on", %{
+    @tag capture_log: true
+    test "shows a failure state when hex.pm rate limits the request", %{
       conn: conn,
       package: package
     } do
+      test_server = Helpers.test_server_hexpm()
+
+      stub_package_downloads(test_server, package.name, 429, %{})
+
       {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
 
       render_click(view, "expand_version_downloads")
 
-      # Some other session's "show more" click, on the same package.
-      Phoenix.PubSub.broadcast(Toolbox.PubSub, "package_live:#{package.name}", %{
-        action: :refresh_version_downloads,
-        offset: 5,
-        next_offset: 10,
-        version_downloads: [%{version: "9.9.9", downloads: 1}]
+      assert has_element?(view, "[data-test-version-downloads-failed]")
+    end
+
+    @tag capture_log: true
+    test "shows the empty state when the package is not found on hex.pm", %{
+      conn: conn,
+      package: package
+    } do
+      test_server = Helpers.test_server_hexpm()
+
+      stub_package_downloads(test_server, package.name, 404, %{
+        "message" => "Page not found",
+        "status" => 404
       })
 
-      html = render(view)
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
 
-      refute html =~ "9.9.9"
-      assert has_element?(view, "[data-test-version-downloads-loading]")
+      render_click(view, "expand_version_downloads")
+
+      assert has_element?(view, "[data-test-version-downloads-empty]")
+    end
+
+    test "shows the empty state when the package only has prereleases", %{
+      conn: conn,
+      package: package
+    } do
+      test_server = Helpers.test_server_hexpm()
+
+      stub_package_downloads(test_server, package.name, 200, %{
+        "downloads" => %{"recent" => 1_000},
+        "releases" => [%{"version" => "1.0.0-rc.1", "downloads" => %{"recent" => 1_000}}]
+      })
+
+      {:ok, view, _html} = live(conn, ~p"/packages/#{package.name}")
+
+      render_click(view, "expand_version_downloads")
+
+      assert has_element?(view, "[data-test-version-downloads-empty]")
     end
 
     test "falls back to the first version when latest_stable_version is nil", %{
