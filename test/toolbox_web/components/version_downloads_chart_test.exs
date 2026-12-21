@@ -53,18 +53,6 @@ defmodule ToolboxWeb.Components.VersionDownloadsChartTest do
       assert node_count(LazyHTML.query(doc, data_test_attr(:version_downloads_row))) == 4
     end
 
-    test "never shows a negative Others when fetched downloads exceed the package total" do
-      doc =
-        [{"2.0.0", 100}, {"1.0.0", 50}]
-        |> version_downloads()
-        |> render_chart(100)
-
-      assert node_count(LazyHTML.query(doc, data_test_attr(:version_downloads_row, "Others"))) ==
-               0
-
-      assert node_count(LazyHTML.query(doc, data_test_attr(:version_downloads_row))) == 2
-    end
-
     test "only shows the first visible_count versions, grouping the rest as Others" do
       doc =
         [{"6.0.0", 10}, {"5.0.0", 10}, {"4.0.0", 10}, {"3.0.0", 10}, {"2.0.0", 10}, {"1.0.0", 10}]

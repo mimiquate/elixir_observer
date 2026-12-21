@@ -100,6 +100,7 @@ defmodule ToolboxWeb.PackageLive do
         related_packages: related_packages,
         related_packages_count: related_packages_count,
         version_downloads: nil,
+        version_downloads_recent: 0,
         version_downloads_visible_count: @version_downloads_page_size,
         version_downloads_failed?: false,
         package: %{
@@ -272,6 +273,7 @@ defmodule ToolboxWeb.PackageLive do
       {:ok, %{status: 200, body: package_data}} ->
         assign(socket,
           version_downloads: version_downloads(package_data["releases"]),
+          version_downloads_recent: get_in(package_data, ["downloads", "recent"]) || 0,
           version_downloads_failed?: false
         )
 

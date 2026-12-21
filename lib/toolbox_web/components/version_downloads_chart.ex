@@ -107,19 +107,18 @@ defmodule ToolboxWeb.Components.VersionDownloadsChart do
 
   defp rows(version_downloads, recent_downloads) do
     fetched_sum = Enum.sum_by(version_downloads, & &1.downloads)
-    denominator = max(recent_downloads, fetched_sum)
 
     version_rows =
       Enum.map(version_downloads, fn v ->
         %{
           label: v.version,
           downloads: v.downloads,
-          percent: share(v.downloads, denominator) * 100,
+          percent: share(v.downloads, recent_downloads) * 100,
           color_class: @bar_color
         }
       end)
 
-    other_downloads = max(denominator - fetched_sum, 0)
+    other_downloads = recent_downloads - fetched_sum
 
     if other_downloads > 0 do
       version_rows ++
@@ -127,7 +126,7 @@ defmodule ToolboxWeb.Components.VersionDownloadsChart do
           %{
             label: "Others",
             downloads: other_downloads,
-            percent: share(other_downloads, denominator) * 100,
+            percent: share(other_downloads, recent_downloads) * 100,
             color_class: @other_color
           }
         ]
