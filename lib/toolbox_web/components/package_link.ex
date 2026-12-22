@@ -12,22 +12,24 @@ defmodule ToolboxWeb.Components.PackageLink do
   def package_link(%{href: href} = assigns) when is_binary(href) do
     ~H"""
     <.link
-      class="flex items-center text-[14px] text-primary-text py-2 hover:underline"
+      class="flex items-center justify-between gap-2 sm:min-w-50 sm:px-4 sm:py-2 sm:whitespace-nowrap text-[12px] leading-[16px] sm:text-[14px] sm:leading-[18px] text-primary-text hover:underline"
       href={@href}
       target="_blank"
     >
-      {render_slot(@icon)}
-      <span class="sm:mt-0 mr-2">{@text}</span>
-      <.chevron_icon class="w-6 ml-auto" />
+      <span class="flex items-center gap-2">
+        {render_slot(@icon)}
+        <span>{@text}</span>
+      </span>
+      <.chevron_icon class="w-5 sm:w-6 shrink-0 fill-secondary-text" />
     </.link>
     """
   end
 
   def package_link(assigns) do
     ~H"""
-    <span class="flex items-center text-primary-text text-[14px] py-2">
+    <span class="flex items-center gap-2 sm:min-w-50 sm:px-4 sm:py-2 sm:whitespace-nowrap text-[12px] leading-[16px] sm:text-[14px] sm:leading-[18px] text-primary-text">
       {render_slot(@icon)}
-      <span class="sm:mt-0 mr-2">No {@text}</span>
+      <span>no {@text}</span>
     </span>
     """
   end
