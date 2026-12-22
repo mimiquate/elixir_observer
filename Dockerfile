@@ -53,6 +53,7 @@ COPY lib lib
 COPY assets assets
 
 COPY community_resources community_resources
+COPY community_channels community_channels
 
 # compile assets
 RUN mix assets.deploy
