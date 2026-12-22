@@ -229,12 +229,9 @@
         <div class="bg-surface-alt rounded-md border border-stroke p-3 sm:p-5">
           <.version_downloads_chart
             version_downloads={@version_downloads}
-            recent_downloads={@package.recent_downloads}
-            state={@version_downloads_state}
-            has_more?={
-              not is_nil(@version_downloads) and
-                @version_downloads_next_offset < @version_downloads_stable_count
-            }
+            recent_downloads={@version_downloads_recent}
+            visible_count={@version_downloads_visible_count}
+            failed?={@version_downloads_failed?}
           />
         </div>
         <p class="text-[12px] sm:text-[14px] text-secondary-text mt-4 sm:mt-6">

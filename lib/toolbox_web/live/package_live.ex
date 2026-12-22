@@ -30,6 +30,8 @@ defmodule ToolboxWeb.PackageLive do
 
   alias ToolboxWeb.Components.PackageOwners
 
+  @version_downloads_page_size 5
+
   defmodule HexpmVersionNotFoundError do
     defexception [:message, plug_status: 404]
   end
@@ -61,11 +63,6 @@ defmodule ToolboxWeb.PackageLive do
 
     hexpm_data = package.latest_hexpm_snapshot.data
     versions = versions(hexpm_data)
-
-    version_downloads_stable_count =
-      hexpm_data["releases"]
-      |> Toolbox.Hexpm.stable_versions_desc()
-      |> length()
 
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Toolbox.PubSub, "package_live:#{name}")
@@ -103,10 +100,9 @@ defmodule ToolboxWeb.PackageLive do
         related_packages: related_packages,
         related_packages_count: related_packages_count,
         version_downloads: nil,
-        version_downloads_stable_count: version_downloads_stable_count,
-        version_downloads_pending_offset: nil,
-        version_downloads_next_offset: 0,
-        version_downloads_state: :idle,
+        version_downloads_recent: 0,
+        version_downloads_visible_count: @version_downloads_page_size,
+        version_downloads_failed?: false,
         package: %{
           id: package.id,
           name: package.name,
@@ -199,9 +195,8 @@ defmodule ToolboxWeb.PackageLive do
       nothing_to_chart?(socket) ->
         {:noreply, assign(socket, version_downloads: [])}
 
-      is_nil(socket.assigns.version_downloads) and
-          socket.assigns.version_downloads_state != :loading ->
-        request_version_downloads_page(socket, 0)
+      is_nil(socket.assigns.version_downloads) ->
+        {:noreply, load_version_downloads(socket)}
 
       true ->
         {:noreply, socket}
@@ -209,14 +204,8 @@ defmodule ToolboxWeb.PackageLive do
   end
 
   def handle_event("show_more_version_downloads", _params, socket) do
-    offset = socket.assigns.version_downloads_next_offset
-
-    if socket.assigns.version_downloads_state == :loading or
-         offset >= socket.assigns.version_downloads_stable_count do
-      {:noreply, socket}
-    else
-      request_version_downloads_page(socket, offset)
-    end
+    {:noreply,
+     update(socket, :version_downloads_visible_count, &(&1 + @version_downloads_page_size))}
   end
 
   def handle_info(%{action: :refresh_owners, owners: owners, owners_sync_at: sync_at}, socket) do
@@ -240,43 +229,6 @@ defmodule ToolboxWeb.PackageLive do
     p = %{socket.assigns.package | activity: activity}
 
     {:noreply, assign(socket, package: p)}
-  end
-
-  def handle_info(
-        %{
-          action: :refresh_version_downloads,
-          offset: offset,
-          next_offset: next_offset,
-          version_downloads: entries
-        },
-        %{assigns: %{version_downloads_pending_offset: offset}} = socket
-      ) do
-    revealed = socket.assigns.version_downloads || []
-    known = MapSet.new(revealed, & &1.version)
-    new_entries = Enum.reject(entries, &MapSet.member?(known, &1.version))
-
-    {:noreply,
-     assign(socket,
-       version_downloads: revealed ++ new_entries,
-       version_downloads_pending_offset: nil,
-       version_downloads_next_offset: next_offset,
-       version_downloads_state: :idle
-     )}
-  end
-
-  def handle_info(%{action: :refresh_version_downloads, offset: _other_offset}, socket) do
-    {:noreply, socket}
-  end
-
-  def handle_info(
-        {:version_downloads_timeout, offset},
-        %{assigns: %{version_downloads_pending_offset: offset}} = socket
-      ) do
-    {:noreply, assign(socket, version_downloads_state: :failed)}
-  end
-
-  def handle_info({:version_downloads_timeout, _offset}, socket) do
-    {:noreply, socket}
   end
 
   def update_owners_if_outdated(package) do
@@ -311,40 +263,50 @@ defmodule ToolboxWeb.PackageLive do
   end
 
   defp nothing_to_chart?(socket) do
-    socket.assigns.version_downloads_stable_count == 0 or
-      (socket.assigns.package.recent_downloads || 0) <= 0
+    (socket.assigns.package.recent_downloads || 0) <= 0
   end
 
-  defp request_version_downloads_page(socket, offset) do
-    enqueue_version_downloads_page(socket.assigns.package.name, offset)
+  defp load_version_downloads(socket) do
+    name = socket.assigns.package.name
 
-    Process.send_after(
-      self(),
-      {:version_downloads_timeout, offset},
-      version_downloads_timeout_ms()
-    )
+    case Toolbox.Hexpm.get_cached_package(name) do
+      {:ok, %{status: 200, body: package_data}} ->
+        assign(socket,
+          version_downloads: version_downloads(package_data["releases"]),
+          version_downloads_recent: get_in(package_data, ["downloads", "recent"]) || 0,
+          version_downloads_failed?: false
+        )
 
-    {:noreply,
-     assign(socket,
-       version_downloads_pending_offset: offset,
-       version_downloads_state: :loading
-     )}
+      {:ok, %{status: status}} when status in [400, 404] ->
+        Logger.warning("Unable to fetch hexpm release downloads for #{name}")
+
+        assign(socket, version_downloads: [], version_downloads_failed?: false)
+
+      {:ok, %{status: status}} when status == 429 or status in 500..599 ->
+        Logger.warning(
+          "failed to fetch hexpm release downloads for #{name} with status #{status}"
+        )
+
+        assign(socket, version_downloads_failed?: true)
+
+      {:error, reason} ->
+        Logger.warning("failed to fetch hexpm release downloads for #{name}: #{inspect(reason)}")
+
+        assign(socket, version_downloads_failed?: true)
+    end
   end
 
-  def enqueue_version_downloads_page(name, offset) do
-    %{action: :get_version_downloads, name: name, offset: offset}
-    |> Toolbox.Workers.HexpmWorker.new(
-      unique: [
-        keys: [:action, :name, :offset],
-        period: :infinity,
-        states: [:available, :scheduled, :executing, :retryable]
-      ]
-    )
-    |> Oban.insert()
+  defp version_downloads(releases) do
+    releases
+    |> Enum.filter(&stable?/1)
+    |> Enum.map(fn release ->
+      # hexpm omits "recent" when the release had no downloads in the last 90 days
+      %{version: release["version"], downloads: get_in(release, ["downloads", "recent"]) || 0}
+    end)
   end
 
-  defp version_downloads_timeout_ms do
-    Application.get_env(:toolbox, __MODULE__, [])[:version_downloads_timeout_ms] || 60_000
+  defp stable?(release) do
+    match?({:ok, %Version{pre: []}}, Version.parse(release["version"]))
   end
 
   defp versions(hexpm_data) do
